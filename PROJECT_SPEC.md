@@ -1,12 +1,125 @@
 # RepoScout — Project Specification
 
-> Hand this file to the coding agent (Antigravity) as the single source of truth. Build in the milestone order in section 13. Do not skip ahead.
+> The first part documents the working implementation. The original design brief follows for context. Use [README.md](README.md) for setup and the pilot results.
+
+## Implementation and interview guide
+
+### What problem does this solve?
+
+A developer starting a project often knows the task and stack but has no idea which repositories to study. A popular project can mention a tool once in its documentation. A smaller project may implement the exact workflow. RepoScout puts these choices side by side and shows the signals behind each recommendation.
+
+**Thirty-second pitch.** “I built a GitHub repository recommender for developers looking for implementation examples. It translates a task into several searches, merges and filters candidates, then spends a limited number of API calls reading documentation. It combines lexical relevance with maintenance and popularity signals. Users can inspect the score, compare projects and save a shortlist. I built a precision-at-five harness so I can test ranking changes against GitHub’s default results.”
+
+### Architecture
+
+The CLI, web app and evaluator share one Python pipeline. Only the web interface needs a running server.
+
+```mermaid
+flowchart TD
+    U[Streamlit web UI] --> S[search]
+    C[Typer CLI] --> S
+    S --> P[pipeline.run]
+    E[Evaluation harness] --> P
+    E -->|Raw task baseline| H
+    P --> Q[Normalize task and build queries]
+    Q --> H[GitHub REST client]
+    H <-->|TTL and ETag| D[(SQLite)]
+    H <-->|Serial HTTPS on miss or expiry| G[GitHub API]
+    H --> M[Public repository metadata]
+    M --> F[Filter and deduplicate]
+    F --> A[Pre-score and keep up to 30]
+    A -->|README requests via same client| R[Clean README excerpts]
+    R --> B[BM25 and term coverage]
+    A --> W[Popularity, freshness and quality]
+    B --> T[Weighted score]
+    W --> T
+    T --> V[Greedy diversity reranking]
+    V --> O[Ranked report]
+    O --> X[Cards, comparison and exports]
+    O --> E2[Precision at five]
+```
+
+| Boundary | Code | Responsibility |
+|---|---|---|
+| Browser | [view.js](app/view.js), [style.css](app/style.css) | Render public results, local sorting, filters, comparison, downloads and browser bookmarks |
+| Web adapter | [streamlit_app.py](app/streamlit_app.py) | Validate input, load credentials server-side and enforce 12 submissions per session |
+| Orchestration | [pipeline.py](src/reposcout/pipeline.py) | Coordinate the request and return a serializable report with counts and warnings |
+| Retrieval | [query_builder.py](src/reposcout/query_builder.py), [github_client.py](src/reposcout/github_client.py), [cache.py](src/reposcout/cache.py) | Normalize aliases, search, throttle calls and cache responses |
+| Ranking | [models.py](src/reposcout/models.py), [enrich.py](src/reposcout/enrich.py), [scoring.py](src/reposcout/scoring.py) | Validate metadata, extract text, score and reduce redundancy |
+| Measurement | [run_eval.py](eval/run_eval.py) | Compare ranked names with a small reference list for each workload |
+
+### Walk through one request
+
+1. Enter **Kubernetes monitoring with Prometheus** or use the first example. The tokenizer recognizes Kubernetes and Prometheus as technologies. Monitoring remains a regular keyword. Typing “k8s” reaches the same canonical term.
+2. The builder tries combined fields, topics, a shorter pair of terms and a README-focused search. A language hint can add a fifth variant. An explicit language filter applies to every variant. Each variant uses the first page of 50 hits. The client also supports following GitHub pagination links.
+3. Filter disabled, private, archived, forked and mirrored projects. Templates and awesome lists are configuration switches. Deduplicate by case-insensitive owner/name. In the saved example, 122 eligible candidates remained.
+4. Count distinct term matches in metadata, with double weight for recognized technologies. Add a small bonus from the three project signals. Retrieve at most 30 READMEs, trimming raw input to 8,000 characters apiece. A 404 leaves the repository in the pool.
+5. Score the enriched documents, then select results greedily. The example used four searches and 30 README requests. Repeating the same workload with warm cache entries used zero network requests. Open the task name under the results heading to see the exact queries and counts.
+6. Show five results initially. Changing to 10 or 20, sorting, inspecting a score, saving or comparing projects uses the report already in the browser. The CLI can return up to 30. Sorting by stars or date reorders the returned pool. Rank numbers always represent the original recommendation order.
+
+### Explain the ranking on a whiteboard
+
+BM25 gives more influence to uncommon matching words. Repeating a keyword has diminishing returns, and document length affects how much a hit counts. The repository name occurs three times to emphasize it. The remaining document includes owner, description, topics and cleaned README text. A project with zero matched terms is removed.
+
+```text
+coverage   = matching technology terms / distinct technology terms
+relevance  = 0.70 × normalized BM25 + 0.30 × coverage
+popularity = min(1, log(1 + stars) / log(50001))
+freshness  = 0.5 ^ (age in months / 12)
+quality    = positive metadata checks / 5
+score      = 0.55 × relevance + 0.20 × popularity
+           + 0.15 × freshness + 0.10 × quality
+priority   = score − 0.08 × highest Jaccard similarity to a selected result
+```
+
+When there are no recognized technologies, coverage uses all extracted terms. Min-max normalization uses the current shortlist. Equal positive BM25 scores get 1 and all-zero scores get 0. Quality awards equal credit for a recognized license, a README over 500 characters, topics, repository size over 50 KB and a description.
+
+**Worked example.** Prometheus Operator had 10,005 stars in the snapshot. Its popularity was 0.851, relevance 1, freshness nearly 1 and quality 1. The weighted score was about 0.970, displayed as 97/100. That is a relative score within this search. It does not estimate a 97% chance of success.
+
+For diversity, take the union of topics and matched terms for each repository. If two sets share three elements out of five distinct elements, their Jaccard similarity is 0.6. The second project loses 4.8 priority points. The UI shows this adjustment separately so a user can understand why a lower-scoring repository sometimes appears higher.
+
+### Interview questions worth practicing
+
+**Why show five?** Five keeps the first decision manageable and aligns with precision@5. Compare the first two results for the demo. Prometheus Operator is useful for studying controller behavior. kube-prometheus is a starting point for a monitoring stack. The distinction depends on the developer’s goal. A longer list helps when the initial results miss a requirement.
+
+**Why BM25?** A small candidate set can be indexed during the request. Exact package names carry strong information, and the matching evidence is easy to inspect. A limitation is vocabulary mismatch. A future experiment could compare lexical and hybrid retrieval on held-out tasks.
+
+**What is the performance bottleneck?** GitHub I/O dominates a cold request. For N unique candidates and M shortlisted projects, metadata sorting costs O(N log N). Index construction scales with the total indexed tokens. Greedy reranking compares O(M²) pairs with small feature sets. M is capped at 30. Doubling the number of displayed results costs no additional requests in the web app.
+
+**Why SQLite?** It works locally without another service. A cache hit within the TTL avoids the request. After expiry the client sends the saved ETag if available. HTTP 304 reuses the body and updates the timestamp. Separate instances do not share the database or request lock. For a larger deployment, add shared rate accounting, coalesce duplicate searches and bound cache growth.
+
+**What happens when GitHub fails?** The HTTP client supports bounded retries. Interactive calls fail fast on quota exhaustion and show the reset time. If some results exist, the pipeline can return a partial report. Without a README, metadata still contributes. Incomplete searches and enrichment failures are flagged. The evaluator rejects flagged reports. If a search fails entirely the UI keeps the prior results visible with an error.
+
+**How would you defend the evaluation?** Precision@5 counts unique matches to the reference set divided by five. Short lists still use a denominator of five. A label list of three caps measurable precision at 0.6. The pilot labels were chosen after viewing the sample, so this is an integration check. Before claiming an improvement, pool results from both systems, hide source and rank, judge each against a written relevance rubric and freeze a separate test set. Add a keyword-only baseline and a stars-only rerank to isolate query rewriting from scoring. Track recall of labeled candidates before and after the 30-project cutoff.
+
+**Where can this mislead users?** Frequent pushes can be automation. A long README can describe unrelated integrations. A missing detected license requires manual verification. Popularity favors established projects. README coverage does not prove the code works. Inspect the repository and its tests before adopting it.
+
+### Two-minute demo
+
+- Start from the snapshot, explain why two results address different needs, and open **Why this score?**
+- Select **Compare** on two cards. Compare license, language, push date and matched terms. Save one project.
+- Open the generated queries, rerun the same task and explain the cache counter. A first run on a new machine has an empty cache.
+- Export the shortlist. Finish with the [pilot evidence](eval/pilot.json) and explain the limits of a single example.
+
+### Implementation decisions and status
+
+The original brief below records the initial scope. These details reflect the delivered code.
+
+- The app uses a Streamlit component for the interactive frontend. It never asks visitors to enter a token. Configure public-read credentials on the server or run anonymously.
+- Configuration lives in [the packaged TOML file](src/reposcout/data/config.toml). The GitHub API version is 2026-03-10. The builder conservatively limits the entire query to 256 characters even though GitHub excludes operators and qualifiers from its documented limit. See [GitHub search](https://docs.github.com/en/rest/search/search) and [REST versioning](https://docs.github.com/en/rest/about-the-rest-api/api-versions).
+- The client uses process-wide serial requests with minimum start intervals of six seconds for anonymous searches and two seconds for authenticated searches. Search and README entries expire after 24 hours and seven days respectively. Expired entries remain on disk until refreshed or cleared.
+- The [README](README.md) records what was actually tested. A hosted URL, remote CI badge and a general ranking improvement claim depend on future deployment and evaluation.
+
+---
+
+## Original design brief
+
 
 ## 1. What it is
 
 RepoScout takes a plain-text description of a piece of work (for example, "deploy a multi-tenant app on Kubernetes with Terraform and Prometheus monitoring") and returns the **top 5 GitHub repositories** worth reading to get that work done, each with a score breakdown and a short reason.
 
-Pure Python. No LLM is required. Ranking is deterministic and explainable.
+The retrieval engine uses Python. The web interface uses a Streamlit component with vanilla JavaScript and CSS. No LLM is required. Ranking is deterministic and explainable.
 
 **Name:** RepoScout (rename freely).
 
@@ -154,19 +267,37 @@ Notes:
 
 ```python
 class Repo(BaseModel):
-    full_name: str; html_url: str; description: str | None
-    stars: int; forks: int; open_issues: int
-    language: str | None; topics: list[str]
-    license: str | None; archived: bool; fork: bool
-    created_at: datetime; pushed_at: datetime; size_kb: int
+    full_name: str
+    html_url: str
+    description: str | None
+    stars: int
+    forks: int
+    open_issues: int
+    language: str | None
+    topics: list[str]
+    license: str | None
+    archived: bool
+    fork: bool
+    created_at: datetime
+    pushed_at: datetime
+    size_kb: int
     readme_excerpt: str | None = None
 
+
 class ScoreBreakdown(BaseModel):
-    relevance: float; popularity: float; freshness: float; quality: float
-    final: float; matched_terms: list[str]; why: str
+    relevance: float
+    popularity: float
+    freshness: float
+    quality: float
+    final: float
+    matched_terms: list[str]
+    why: str
+
 
 class Recommendation(BaseModel):
-    repo: Repo; score: ScoreBreakdown; rank: int
+    repo: Repo
+    score: ScoreBreakdown
+    rank: int
 ```
 
 ## 8. Repository layout
@@ -301,19 +432,3 @@ Title and one-line pitch · live demo link · CI badge · demo GIF · the proble
 - Ranking quality depends on README quality; repos with thin READMEs are disadvantaged.
 - The tech-term dictionary is hand-curated and won't know every tool.
 - No semantic matching (synonyms the dictionary misses will be missed). A later version could add embeddings.
-
-## 17. Instructions for the coding agent
-
-- Read this whole file before writing any code.
-- Implement **one milestone at a time** from section 13. Stop after each and show what was built and how it was tested.
-- Do not add dependencies beyond section 9 without asking.
-- Follow the API facts in section 3 exactly. If something contradicts the live API behaviour, say so rather than silently changing it.
-- Never hard-code or print a token. Never make real network calls in tests.
-- Keep functions small, typed, and covered by tests. Run `ruff` and `pytest` before declaring a milestone done.
-
-Suggested first prompt:
-> Read PROJECT_SPEC.md completely. Implement Milestone 1 only. When done, show me the file tree, the CI workflow, and the output of `ruff check` and `pytest`. Wait for my approval before Milestone 2.
-
-## 18. Notes on Antigravity
-
-A Google codelab on Antigravity shows it recognising a `.agents/` directory (with `agents.md`, `skills/`, `workflows/`) and keeping specs in a `production_artifacts/` folder. It does not show how to load a finished spec you wrote yourself. The simplest approach: open an empty folder in Antigravity, drop this file in the root, and use the first prompt in section 17. Check Antigravity's own docs if its behaviour has changed.
