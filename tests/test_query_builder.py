@@ -26,3 +26,20 @@ def test_owner():
         queries("python", owner="foo org:bar")
     with pytest.raises(ValueError):
         queries("", owner="@")
+
+
+def test_intent_expands_without_losing_filters():
+    variants = queries(
+        "HTTP router with middleware", owner="@Test-Owner", language="Go", stars=25
+    )
+    assert len(variants) == len(set(variants)) <= 6
+    assert any("web framework" in v.q and v.sort == "stars" for v in variants)
+    assert any("topic:http-router" in v.q for v in variants)
+    for v in variants:
+        assert validate_query(v.q)
+        assert all(
+            term in v.q
+            for term in ("language:Go", "user:test-owner", "stars:>=25", "is:public")
+        )
+    assert all("user:" not in v.q for v in queries("react charts"))
+    assert terms("SpringBoot with GitHub Actions") == ["spring boot", "github actions"]

@@ -113,12 +113,19 @@ class GitHub:
                 self.cache.put(key, response)
             return response
 
-    def search(self, q: str, per_page: int = 50, pages: int = 1) -> list[dict]:
-        url = str(
-            httpx.URL(
-                BASE + "/search/repositories", params={"per_page": per_page, "q": q}
-            )
-        )
+    def search(
+        self,
+        q: str,
+        per_page: int = 50,
+        pages: int = 1,
+        *,
+        sort: str | None = None,
+        order: str = "desc",
+    ) -> list[dict]:
+        params = {"per_page": per_page, "q": q}
+        if sort:
+            params.update(sort=sort, order=order)
+        url = str(httpx.URL(BASE + "/search/repositories", params=params))
         items = []
         for _ in range(min(6, pages)):
             response = self.get(url)

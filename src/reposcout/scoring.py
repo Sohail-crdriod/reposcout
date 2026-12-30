@@ -5,7 +5,7 @@ import bm25s
 
 from .config import CONFIG as C
 from .models import Recommendation, Repo, ScoreBreakdown
-from .query_builder import TECH, tokens
+from .query_builder import LANGS, TECH, tokens
 
 
 def document(r: Repo) -> list[str]:
@@ -43,15 +43,58 @@ def signals(r: Repo, now: datetime) -> dict[str, float]:
     )
 
 
-def prescore(r: Repo, words: list[str], now: datetime) -> float:
-    doc = set(document(r))
+def prescore(
+    r: Repo, words: list[str], now: datetime, positions: list[int] | None = None
+) -> float:
+    """Use reciprocal rank fusion and metadata before making README calls."""
+    factors = signals(r, now)
+    if not words:
+        return sum(factors.values())
+    fields = set(document(r))
+    if r.language:
+        fields.update(tokens(r.language))
+    weights = {w: 2 if w in TECH and w not in LANGS else 1 for w in words}
+    coverage = sum(v for w, v in weights.items() if w in fields) / sum(weights.values())
+    # Each list casts at most one vote, with rank 1 worth one full point.
+    votes = sum(21 / (20 + position) for position in positions or [])
+    agreement = votes / (1 + votes)
     return (
-        sum(2 if w in TECH else 1 for w in words if w in doc)
-        + sum(signals(r, now).values()) / 4
+        0.36 * coverage
+        + 0.29 * agreement
+        + 0.25 * factors["popularity"]
+        + 0.05 * factors["freshness"]
+        + 0.05 * factors["quality"]
     )
 
 
-def rank(repos: list[Repo], words: list[str], now: datetime) -> list[Recommendation]:
+def select_candidates(
+    pool: dict[str, Repo],
+    positions: dict[str, list[int]],
+    words: list[str],
+    now: datetime,
+    limit: int,
+) -> list[Repo]:
+    def priority(key: str) -> float:
+        return prescore(pool[key], words, now, positions[key])
+
+    ordered = sorted(pool, key=priority, reverse=True)
+    # Reserve some slots for high-ranked hits whose important terms may
+    # only appear in the README. Keep the same overall enrichment budget.
+    if not words or len(ordered) <= limit:
+        return [pool[k] for k in ordered[:limit]]
+    selected = ordered[: limit - limit // 5]
+    rest = ordered[len(selected) :]
+    rest.sort(key=lambda k: min(positions[k]))
+    selected.extend(rest[: limit - len(selected)])
+    return [pool[k] for k in selected]
+
+
+def rank(
+    repos: list[Repo],
+    words: list[str],
+    now: datetime,
+    positions: dict[str, list[int]] | None = None,
+) -> list[Recommendation]:
     if not repos:
         return []
     if not words:
@@ -85,12 +128,20 @@ def rank(repos: list[Repo], words: list[str], now: datetime) -> list[Recommendat
         matched = [w for w in words if w in found]
         norm = (float(value) - low) / (high - low) if high > low else float(value > 0)
         factors = signals(r, now)
-        factors["relevance"] = 0.7 * norm + 0.3 * len(tech & found) / len(tech)
+        ranks = (positions or {}).get(r.full_name.lower(), [])
+        # Carry retrieval evidence into final selection. An unusually short
+        # README or a frequently repeated keyword should not erase it.
+        retrieval = max((11 / (10 + i) for i in ranks), default=norm)
+        factors["relevance"] = (
+            0.45 * norm + 0.30 * len(tech & found) / len(tech) + 0.25 * retrieval
+        )
         final = sum(factors[k] * v for k, v in C["weights"].items())
         in_readme = set(tokens(r.readme_excerpt))
         evidence = [word for word in matched if word in in_readme]
         missing = [word for word in words if word not in found]
         why = "Matches " + ", ".join(matched) + "."
+        if ranks:
+            why += f" Appeared in {len(ranks)} searches, best position #{min(ranks)}."
         if evidence:
             why += " README mentions " + ", ".join(evidence) + "."
         else:

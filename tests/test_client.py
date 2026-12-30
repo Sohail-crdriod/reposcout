@@ -73,3 +73,15 @@ def test_cache(tmp_path, waits):
     assert c.search("test") == c.search("test") == [1]
     assert c.calls == 2
     c.close()
+
+
+def test_sort_is_part_of_cache_key(tmp_path, waits):
+    def handler(req):
+        return httpx.Response(200, json={"items": [req.url.params.get("sort", "best")]})
+
+    c = GitHub(transport=httpx.MockTransport(handler), cache_path=tmp_path / "db")
+    assert c.search("test") == ["best"]
+    assert c.search("test", sort="stars") == ["stars"]
+    assert c.search("test") == ["best"]
+    assert c.calls == 2
+    c.close()

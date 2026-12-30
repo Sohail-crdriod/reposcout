@@ -149,3 +149,27 @@ def test_owner_only(monkeypatch):
     assert report["query"] == "@octocat" and report["candidates"] == 1
     assert report["items"][0]["score"]["matched_terms"] == []
     assert 0 < report["items"][0]["score"]["final"] < 1
+
+
+def test_task_search_without_owner_and_scaffolding(monkeypatch):
+    monkeypatch.setattr("reposcout.github_client.time.sleep", lambda t: None)
+
+    def reply(request):
+        if request.url.path.endswith("readme"):
+            return httpx.Response(404)
+        assert "user:" not in request.url.params["q"]
+        row = dict(
+            full_name="demo/fastapi",
+            html_url="https://github.com/demo/fastapi",
+            stargazers_count=200,
+            pushed_at="2026-01-01T00:00:00Z",
+            is_template=True,
+        )
+        return httpx.Response(200, json={"items": [row, row]})
+
+    c = GitHub(transport=httpx.MockTransport(reply))
+    assert not run("fastapi", c, owner="")["items"]
+    trace = {}
+    report = run("Build a FastAPI service", c, audit=trace)
+    assert trace["pool"] == trace["shortlist"] == ["demo/fastapi"]
+    assert f"{len(report['queries'])} searches" in report["items"][0]["score"]["why"]

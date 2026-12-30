@@ -1,6 +1,6 @@
 import re
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, datetime, timedelta
 
 import yaml
 
@@ -16,7 +16,15 @@ PATTERN = re.compile(
 STOP = set(
     "a an to the of use for with by or not and in on from my me that i we need want using can help how do you please build create make app application project find looking repositories repository repo repos is are it this as into".split()
 )
-LANGS = "python java go javascript typescript ruby rust".split()
+LANGS = "python java go javascript typescript ruby rust php kotlin swift".split()
+INTENTS = yaml.safe_load((DATA / "intent_terms.yaml").read_text())
+
+
+def intent_phrase(text: str) -> tuple[str, str]:
+    phrase = " " + " ".join(tokens(text)) + " "
+    return next(
+        (tuple(alt) for key, alt in INTENTS.items() if f" {key} " in phrase), ("", "")
+    )
 
 
 @dataclass(frozen=True)
@@ -31,7 +39,7 @@ def tokens(text: str) -> list[str]:
     text = PATTERN.sub(lambda m: ALIASES[m[0]].replace(" ", "_"), text.lower())
     return [
         word.replace("_", " ")
-        for word in re.findall(r"github_actions|[^\W_]+", text)
+        for word in re.findall(r"github_actions|spring_boot|[^\W_]+", text)
         if word not in STOP
     ]
 
@@ -70,7 +78,7 @@ def queries(
     if language and not re.fullmatch(r"[a-zA-Z0-9+#.-]{1,24}", language):
         raise ValueError("Invalid language")
     hint = next((w for w in words if w in LANGS), "")
-    suffix = f" is:public archived:false fork:false stars:>={stars} pushed:>{date.today() - timedelta(days=days)}"
+    suffix = f" is:public archived:false fork:false stars:>={stars} pushed:>{datetime.now(UTC).date() - timedelta(days=days)}"
     if language:
         suffix += " language:" + language
     if owner:
@@ -79,22 +87,44 @@ def queries(
             return [SearchQuery(suffix.strip())]
     keys = [f'"{w}"' if " " in w else w for w in words]
     topics = " ".join("topic:" + w.replace(" ", "-") for w in words[:2])
-    variants = [
-        (" in:name,description,readme", keys[:6]),
-        ("", [topics]),
-        ("", keys[:2]),
-        (" in:readme", keys[:1] + keys[2:3]),
-    ]
-    if hint and not language:
-        variants.append(
-            (" language:" + hint, [k for k in keys[:3] if k != hint] or [hint])
-        )
     out = []
-    for scope, parts in variants:
-        while parts:
-            q = " ".join(parts) + scope + suffix
+
+    def add(parts: list[str], scope: str = "", sort: str | None = None):
+        # Drop trailing keywords before ever dropping an explicit filter.
+        for end in range(len(parts), 0, -1):
+            q = " ".join(parts[:end]) + scope + suffix
             if validate_query(q):
-                out.append(SearchQuery(q))
+                query = SearchQuery(q, sort=sort)
+                if query not in out:
+                    out.append(query)
                 break
-            parts.pop()
-    return list(dict.fromkeys(out))
+
+    scope = " language:" + hint if hint and not language else ""
+    phrase, topic = intent_phrase(text)
+    add(keys[:6], " in:name,description,readme")
+    add([topics])
+    add(keys[:2])
+    if scope:
+        add([k for k in keys[:3] if k != hint] or [hint], scope)
+    else:
+        add(keys[:1] + keys[2:3], " in:readme")
+
+    # Broaden vocabulary independently of the full task. A scoped search
+    # uses language as a qualifier instead of demanding it in the name.
+    if phrase:
+        anchor = [] if hint or words[0] not in TECH else keys[:1]
+        add(list(dict.fromkeys(anchor + phrase.split())), scope, "stars")
+        add(["topic:" + topic], scope, "stars")
+    else:
+        aliases = TECH.get(words[1], []) if len(words) > 1 else []
+        if aliases:
+            add([keys[0], aliases[0]], " in:name,description", "stars")
+        else:
+            add(keys[:2], " in:name,description", "stars")
+        if len(keys) > 2 and words[2] in TECH:
+            add(keys[1:3], " in:name,description", "stars")
+        else:
+            add(keys[:1], " in:name,description", "stars")
+    if len(out) < 6 and hint:
+        add(keys[:1] + keys[2:3], " in:readme")
+    return out[:6]
