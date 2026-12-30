@@ -1,0 +1,9 @@
+*
+!app/
+!src/
+!requirements.txt
+!pyproject.toml
+!.streamlit/
+.streamlit/*
+!.streamlit/config.toml
+**/__pycache__
