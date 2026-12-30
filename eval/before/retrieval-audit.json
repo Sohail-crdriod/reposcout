@@ -1,0 +1,160 @@
+[
+  {
+    "task": "Kubernetes monitoring with Prometheus",
+    "reference_count": 5,
+    "eligible_candidates": 123,
+    "reference_in_pool": [
+      "dotdc/grafana-dashboards-kubernetes",
+      "kubernetes/kube-state-metrics",
+      "prometheus-community/helm-charts",
+      "prometheus-operator/kube-prometheus",
+      "prometheus-operator/prometheus-operator"
+    ],
+    "reference_in_shortlist": [
+      "dotdc/grafana-dashboards-kubernetes",
+      "kubernetes/kube-state-metrics",
+      "prometheus-operator/kube-prometheus",
+      "prometheus-operator/prometheus-operator"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 3
+  },
+  {
+    "task": "Build a FastAPI backend with PostgreSQL",
+    "reference_count": 4,
+    "eligible_candidates": 128,
+    "reference_in_pool": [],
+    "reference_in_shortlist": [],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 0
+  },
+  {
+    "task": "React analytics dashboard with charts",
+    "reference_count": 4,
+    "eligible_candidates": 145,
+    "reference_in_pool": [
+      "apache/superset"
+    ],
+    "reference_in_shortlist": [
+      "apache/superset"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1
+  },
+  {
+    "task": "Provision an AWS EKS cluster using Terraform",
+    "reference_count": 3,
+    "eligible_candidates": 159,
+    "reference_in_pool": [
+      "aws-ia/terraform-aws-eks-blueprints",
+      "terraform-aws-modules/terraform-aws-eks",
+      "terraform-aws-modules/terraform-aws-vpc"
+    ],
+    "reference_in_shortlist": [
+      "aws-ia/terraform-aws-eks-blueprints",
+      "terraform-aws-modules/terraform-aws-eks"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1
+  },
+  {
+    "task": "Python distributed task queue with Redis",
+    "reference_count": 4,
+    "eligible_candidates": 166,
+    "reference_in_pool": [
+      "bogdanp/dramatiq",
+      "celery/celery",
+      "python-arq/arq",
+      "rq/rq"
+    ],
+    "reference_in_shortlist": [
+      "bogdanp/dramatiq",
+      "celery/celery",
+      "python-arq/arq",
+      "rq/rq"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1
+  },
+  {
+    "task": "Go HTTP router with middleware",
+    "reference_count": 4,
+    "eligible_candidates": 202,
+    "reference_in_pool": [
+      "gin-gonic/gin",
+      "go-chi/chi",
+      "gofiber/fiber",
+      "labstack/echo"
+    ],
+    "reference_in_shortlist": [
+      "gin-gonic/gin",
+      "go-chi/chi"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 1,
+    "reposcout_hits": 2
+  },
+  {
+    "task": "Kubernetes GitOps continuous delivery",
+    "reference_count": 4,
+    "eligible_candidates": 126,
+    "reference_in_pool": [
+      "argoproj/argo-cd",
+      "argoproj/argo-rollouts",
+      "fluxcd/flux2"
+    ],
+    "reference_in_shortlist": [
+      "argoproj/argo-cd",
+      "argoproj/argo-rollouts",
+      "fluxcd/flux2"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 1,
+    "reposcout_hits": 2
+  },
+  {
+    "task": "Vector similarity search in Python",
+    "reference_count": 4,
+    "eligible_candidates": 183,
+    "reference_in_pool": [
+      "facebookresearch/faiss",
+      "milvus-io/pymilvus",
+      "qdrant/qdrant-client"
+    ],
+    "reference_in_shortlist": [
+      "qdrant/qdrant-client"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 0
+  },
+  {
+    "task": "Rust async web server",
+    "reference_count": 4,
+    "eligible_candidates": 173,
+    "reference_in_pool": [
+      "actix/actix-web"
+    ],
+    "reference_in_shortlist": [
+      "actix/actix-web"
+    ],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1
+  },
+  {
+    "task": "Collect container logs and forward to Elasticsearch",
+    "reference_count": 4,
+    "eligible_candidates": 83,
+    "reference_in_pool": [],
+    "reference_in_shortlist": [],
+    "readme_responses_in_cache": 30,
+    "github_hits": 0,
+    "reposcout_hits": 0
+  }
+]

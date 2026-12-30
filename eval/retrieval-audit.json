@@ -1,0 +1,275 @@
+[
+  {
+    "task": "Kubernetes monitoring with Prometheus",
+    "reference_count": 5,
+    "eligible_candidates": 198,
+    "reference_in_pool": [
+      "dotdc/grafana-dashboards-kubernetes",
+      "kubernetes/kube-state-metrics",
+      "prometheus-community/helm-charts",
+      "prometheus-operator/kube-prometheus",
+      "prometheus-operator/prometheus-operator"
+    ],
+    "reference_in_shortlist": [
+      "dotdc/grafana-dashboards-kubernetes",
+      "kubernetes/kube-state-metrics",
+      "prometheus-community/helm-charts",
+      "prometheus-operator/kube-prometheus",
+      "prometheus-operator/prometheus-operator"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 2,
+    "queries": [
+      "kubernetes prometheus monitoring in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:kubernetes topic:prometheus is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "kubernetes prometheus is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "kubernetes monitoring in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "kubernetes prometheus in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "kubernetes in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Build a FastAPI backend with PostgreSQL",
+    "reference_count": 4,
+    "eligible_candidates": 202,
+    "reference_in_pool": [
+      "fastapi/full-stack-fastapi-template",
+      "fastapi/sqlmodel"
+    ],
+    "reference_in_shortlist": [
+      "fastapi/full-stack-fastapi-template",
+      "fastapi/sqlmodel"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1,
+    "queries": [
+      "fastapi postgresql backend in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:fastapi topic:postgresql is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "fastapi postgresql is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "fastapi backend in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "fastapi postgres in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "fastapi in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "React analytics dashboard with charts",
+    "reference_count": 4,
+    "eligible_candidates": 229,
+    "reference_in_pool": [
+      "apache/superset",
+      "plouc/nivo",
+      "recharts/recharts"
+    ],
+    "reference_in_shortlist": [
+      "apache/superset",
+      "plouc/nivo",
+      "recharts/recharts"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1,
+    "queries": [
+      "react analytics dashboard charts in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:react topic:analytics is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "react analytics is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "react dashboard in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "react charts is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "topic:data-visualization is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Provision an AWS EKS cluster using Terraform",
+    "reference_count": 3,
+    "eligible_candidates": 167,
+    "reference_in_pool": [
+      "aws-ia/terraform-aws-eks-blueprints",
+      "terraform-aws-modules/terraform-aws-eks",
+      "terraform-aws-modules/terraform-aws-vpc"
+    ],
+    "reference_in_shortlist": [
+      "aws-ia/terraform-aws-eks-blueprints",
+      "terraform-aws-modules/terraform-aws-eks"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 2,
+    "queries": [
+      "aws eks terraform provision cluster in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:aws topic:eks is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "aws eks is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "aws terraform in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "aws eks in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "eks terraform in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Python distributed task queue with Redis",
+    "reference_count": 4,
+    "eligible_candidates": 185,
+    "reference_in_pool": [
+      "bogdanp/dramatiq",
+      "celery/celery",
+      "python-arq/arq",
+      "rq/rq"
+    ],
+    "reference_in_shortlist": [
+      "bogdanp/dramatiq",
+      "celery/celery",
+      "python-arq/arq",
+      "rq/rq"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 2,
+    "queries": [
+      "python redis distributed task queue in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:python topic:redis is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "python redis is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "redis distributed language:python is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "task queue language:python is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "topic:task-queue language:python is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Go HTTP router with middleware",
+    "reference_count": 4,
+    "eligible_candidates": 218,
+    "reference_in_pool": [
+      "gin-gonic/gin",
+      "go-chi/chi",
+      "gofiber/fiber",
+      "labstack/echo"
+    ],
+    "reference_in_shortlist": [
+      "gin-gonic/gin",
+      "go-chi/chi",
+      "gofiber/fiber",
+      "labstack/echo"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 1,
+    "reposcout_hits": 3,
+    "queries": [
+      "go http router middleware in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:go topic:http is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "go http is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "http router language:go is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "web framework language:go is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "topic:http-router language:go is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Kubernetes GitOps continuous delivery",
+    "reference_count": 4,
+    "eligible_candidates": 144,
+    "reference_in_pool": [
+      "argoproj/argo-cd",
+      "argoproj/argo-rollouts",
+      "fluxcd/flux2"
+    ],
+    "reference_in_shortlist": [
+      "argoproj/argo-cd",
+      "argoproj/argo-rollouts",
+      "fluxcd/flux2"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 1,
+    "reposcout_hits": 2,
+    "queries": [
+      "kubernetes gitops continuous delivery in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:kubernetes topic:gitops is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "kubernetes gitops is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "kubernetes continuous in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "kubernetes continuous deployment is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "topic:gitops is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Vector similarity search in Python",
+    "reference_count": 4,
+    "eligible_candidates": 225,
+    "reference_in_pool": [
+      "facebookresearch/faiss",
+      "milvus-io/pymilvus",
+      "qdrant/qdrant-client"
+    ],
+    "reference_in_shortlist": [
+      "facebookresearch/faiss",
+      "milvus-io/pymilvus",
+      "qdrant/qdrant-client"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1,
+    "queries": [
+      "python vector similarity search in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:python topic:vector is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "python vector is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "vector similarity language:python is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "vector database language:python is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "topic:vector-database language:python is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Rust async web server",
+    "reference_count": 4,
+    "eligible_candidates": 219,
+    "reference_in_pool": [
+      "actix/actix-web",
+      "hyperium/hyper",
+      "seanmonstar/warp",
+      "tokio-rs/axum"
+    ],
+    "reference_in_shortlist": [
+      "actix/actix-web",
+      "seanmonstar/warp",
+      "tokio-rs/axum"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 1,
+    "queries": [
+      "rust async web server in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:rust topic:async is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "rust async is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "async web language:rust is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "web framework language:rust is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "topic:http language:rust is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  },
+  {
+    "task": "Collect container logs and forward to Elasticsearch",
+    "reference_count": 4,
+    "eligible_candidates": 133,
+    "reference_in_pool": [
+      "fluent/fluent-bit",
+      "fluent/fluentd"
+    ],
+    "reference_in_shortlist": [
+      "fluent/fluent-bit"
+    ],
+    "shortlisted": 30,
+    "indexed": 30,
+    "github_hits": 0,
+    "reposcout_hits": 0,
+    "queries": [
+      "elasticsearch collect container logs forward in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "topic:elasticsearch topic:collect is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "elasticsearch collect is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "elasticsearch container in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+      "elasticsearch log collector is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+      "topic:logging is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
+    ]
+  }
+]

@@ -1,6 +1,6 @@
 # RepoScout — Project Specification
 
-> The first part documents the working implementation. The original design brief follows for context. Use [README.md](README.md) for setup and the pilot results.
+> The first part documents the working implementation. The original design brief follows for context. Use [README.md](README.md) for setup and the full benchmark. Try the [public deployment](https://reposcout.streamlit.app/).
 
 ## Implementation and interview guide
 
@@ -27,9 +27,9 @@ flowchart TD
     H <-->|Serial HTTPS on miss or expiry| G[GitHub API]
     H --> M[Public repository metadata]
     M --> F[Filter and deduplicate]
-    F --> A[Pre-score and keep up to 30]
+    F --> A[Combine metadata and reciprocal ranks, reserve six discovery slots]
     A -->|README requests via same client| R[Clean README excerpts]
-    R --> B[BM25 and term coverage]
+    R --> B[BM25, term coverage and retrieval rank]
     A --> W[Popularity, freshness and quality]
     B --> T[Weighted score]
     W --> T
@@ -51,19 +51,29 @@ flowchart TD
 ### Walk through one request
 
 1. Enter **Kubernetes monitoring with Prometheus** or use the first example. The tokenizer recognizes Kubernetes and Prometheus as technologies. Monitoring remains a regular keyword. Typing “k8s” reaches the same canonical term.
-2. The builder tries combined fields, topics, a shorter pair of terms and a README-focused search. A language hint can add a fifth variant. An explicit language filter applies to every variant. Each variant uses the first page of 50 hits. The client also supports following GitHub pagination links.
-3. Filter disabled, private, archived, forked and mirrored projects. Templates and awesome lists are configuration switches. Deduplicate by case-insensitive owner/name. In the saved example, 122 eligible candidates remained.
-4. Count distinct term matches in metadata, with double weight for recognized technologies. Add a small bonus from the three project signals. Retrieve at most 30 READMEs, trimming raw input to 8,000 characters apiece. A 404 leaves the repository in the pool.
-5. Score the enriched documents, then select results greedily. The example used four searches and 30 README requests. Repeating the same workload with warm cache entries used zero network requests. Open the task name under the results heading to see the exact queries and counts.
+2. The builder tries combined fields, topics, a shorter pair of terms and a language or README variant. Two more searches can use alternate vocabulary, topics or targeted metadata sorted by stars. Explicit filters apply to every variant. The optional username field accepts a handle with or without @. Leaving it blank searches across public accounts. Each variant uses the first page of 50 hits. The client also supports following GitHub pagination links.
+3. Filter disabled, private, archived, forked and mirrored projects. The default configuration omits curated awesome lists and templates, with an exception for templates on build, create or scaffolding requests. Deduplicate by case-insensitive owner/name and retain each position across search lists. In the saved example, 198 eligible candidates remained.
+4. Combine metadata coverage, cross-query agreement, popularity, freshness and quality. Where there are more than 30 candidates, take 24 by this score and six by best search position from the remainder. Retrieve at most 30 READMEs, trimming raw input to 8,000 characters apiece. A 404 leaves the repository in the pool.
+5. Score the enriched documents, then select results greedily. The bundled example replayed six queries and 30 README responses from the benchmark cache, so its network counter reads zero. A cold run of those requests would make 36 calls. Open the task name under the results heading to see the exact queries and counts.
 6. Show five results initially. Changing to 10 or 20, sorting, inspecting a score, saving or comparing projects uses the report already in the browser. The CLI can return up to 30. Sorting by stars or date reorders the returned pool. Rank numbers always represent the original recommendation order.
 
 ### Explain the ranking on a whiteboard
 
-BM25 gives more influence to uncommon matching words. Repeating a keyword has diminishing returns, and document length affects how much a hit counts. The repository name occurs three times to emphasize it. The remaining document includes owner, description, topics and cleaned README text. A project with zero matched terms is removed.
+**Why keep the search positions?** A project ranked highly by several queries may be useful even with a sparse description. Each list contributes one vote per eligible project. A rank of 1 gives one vote and rank 22 gives half a vote. Dividing the sum by one plus itself limits the effect of overlapping queries. Shortlisting also gives non-language technology matches twice the weight of ordinary terms. Reserving six slots protects projects surfaced strongly by a single search. This introduces some popularity bias because the last two variants may be sorted by stars.
+
+```text
+votes      = sum of 21 / (20 + position) across matching lists
+agreement  = votes / (1 + votes)
+pre-score  = 0.36 × weighted metadata coverage + 0.29 × agreement
+           + 0.25 × popularity + 0.05 × freshness + 0.05 × quality
+```
+
+BM25 gives more influence to uncommon matching words. Repeating a keyword has diminishing returns, and document length affects how much a hit counts. The repository name occurs three times to emphasize it. The remaining document includes owner, description, topics and cleaned README text. A project with zero matched terms is removed for task queries. Username-only browsing skips lexical scoring and normalizes popularity, freshness and quality to sum to 100%.
 
 ```text
 coverage   = matching technology terms / distinct technology terms
-relevance  = 0.70 × normalized BM25 + 0.30 × coverage
+retrieval  = 11 / (10 + best search position)
+relevance  = 0.45 × normalized BM25 + 0.30 × coverage + 0.25 × retrieval
 popularity = min(1, log(1 + stars) / log(50001))
 freshness  = 0.5 ^ (age in months / 12)
 quality    = positive metadata checks / 5
@@ -80,7 +90,7 @@ For diversity, take the union of topics and matched terms for each repository. I
 
 ### Interview questions worth practicing
 
-**Why show five?** Five keeps the first decision manageable and aligns with precision@5. Compare the first two results for the demo. Prometheus Operator is useful for studying controller behavior. kube-prometheus is a starting point for a monitoring stack. The distinction depends on the developer’s goal. A longer list helps when the initial results miss a requirement.
+**Why show five?** Five keeps the first decision manageable and aligns with precision@5. Compare Prometheus Operator and kube-prometheus for the demo. Prometheus Operator is useful for studying controller behavior. kube-prometheus is a starting point for a monitoring stack. The distinction depends on the developer’s goal. A longer list helps when the initial results miss a requirement.
 
 **Why BM25?** A small candidate set can be indexed during the request. Exact package names carry strong information, and the matching evidence is easy to inspect. A limitation is vocabulary mismatch. A future experiment could compare lexical and hybrid retrieval on held-out tasks.
 
@@ -90,7 +100,9 @@ For diversity, take the union of topics and matched terms for each repository. I
 
 **What happens when GitHub fails?** The HTTP client supports bounded retries. Interactive calls fail fast on quota exhaustion and show the reset time. If some results exist, the pipeline can return a partial report. After a README limit response, the client continues checking the cache for later projects without making more README requests until reset. The warning shows how many projects were affected and the retry time in the browser’s local time zone. Without a README, metadata still contributes. Incomplete searches and enrichment failures are flagged. The evaluator rejects flagged reports. If a search fails entirely the UI keeps the prior results visible with an error.
 
-**How would you defend the evaluation?** Precision@5 counts unique matches to the reference set divided by five. Short lists still use a denominator of five. A label list of three caps measurable precision at 0.6. The pilot labels were chosen after viewing the sample, so this is an integration check. Before claiming an improvement, pool results from both systems, hide source and rank, judge each against a written relevance rubric and freeze a separate test set. Add a keyword-only baseline and a stars-only rerank to isolate query rewriting from scoring. Track recall of labeled candidates before and after the 30-project cutoff.
+**How would you defend the evaluation?** “I evaluated the same ten tasks against 40 reference projects, keeping five slots per task even if fewer results were returned. My first query expansion left precision@5 unchanged at 22%. I improved the searches, protected projects with sparse metadata and incorporated retrieval position in relevance. The shortlist retained 30 references instead of 18, and top-five matches rose from 11 to 15. That is an eight-percentage-point increase on the development set. We spent 16 more search queries across the ten tasks, with the same README budget.”
+
+**What could undermine that conclusion?** The [comparison](README.md#evaluation) measures the combined system. It uses the same tasks during development and evaluation. The pilot was labeled after seeing results, GitHub best match received raw descriptions, and three to five labels cannot cover every useful project. Five tasks improved, four tied and Kubernetes monitoring lost one labeled hit. For a stronger evaluation, collect new workloads, pool candidates from each system, hide the rank and source during review, and freeze those labels before tuning. Test the contribution of each change separately against equal search budgets.
 
 **Where can this mislead users?** Frequent pushes can be automation. A long README can describe unrelated integrations. A missing detected license requires manual verification. Popularity favors established projects. README coverage does not prove the code works. Inspect the repository and its tests before adopting it.
 
@@ -99,7 +111,7 @@ For diversity, take the union of topics and matched terms for each repository. I
 - Start from the snapshot, explain why two results address different needs, and open **Why this score?**
 - Select **Compare** on two cards. Compare license, language, push date and matched terms. Save one project.
 - Open the generated queries, rerun the same task and explain the cache counter. A first run on a new machine has an empty cache.
-- Export the shortlist. Finish with the [pilot evidence](eval/pilot.json) and explain the limits of a single example.
+- Export the shortlist. Finish with the [ten-workload results](eval/results.json) and explain how incomplete labels limit the conclusions.
 
 ### Implementation decisions and status
 

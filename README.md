@@ -4,7 +4,7 @@
 
 Describe a development task, discover public GitHub projects to study and inspect why each one ranks. Start with five recommendations, expand to 10 or 20, compare three projects side by side and export a shortlist. The web app includes a real search snapshot for offline demos.
 
-[Open the live app](https://reposcout.streamlit.app/) · [Architecture and interview guide](PROJECT_SPEC.md#implementation-and-interview-guide) · [Pilot evidence](eval/pilot.json) · [CI workflow](.github/workflows/ci.yml) · [MIT license](LICENSE)
+[Open the live app](https://reposcout.streamlit.app/) · [Architecture and interview guide](PROJECT_SPEC.md#implementation-and-interview-guide) · [Benchmark results](eval/results.json) · [CI workflow](.github/workflows/ci.yml) · [MIT license](LICENSE)
 
 ![RepoScout discovery, score breakdown and comparison views](docs/demo.gif)
 
@@ -37,7 +37,7 @@ Under **Filters → GitHub user**, enter a username with or without `@`. Leave t
 
 - Anonymous public searches work without setup. For repeated searches, set `GITHUB_TOKEN` in the environment or a local `.env` file using [.env.example](.env.example). Use a fine-grained token restricted to public read access. Streamlit also accepts [.streamlit/secrets.toml](.streamlit/secrets.toml.example). Never commit credentials.
 - Search phrases are sent to GitHub. The local SQLite file contains query URLs and public responses, including README text. Avoid confidential inputs. Shut down the app before deleting `reposcout.sqlite` to clear the cache. Saved projects and their search terms stay in browser local storage until removed or browser data is cleared.
-- Each uncached task uses up to five searches and 30 README requests. Anonymous access is limited to 60 core requests per hour and 10 searches per minute. A cold query can take a minute. The web app caps submissions at 12 per session. A new session resets that cap. Add centralized quotas before exposing a shared token to unrestricted traffic. See [GitHub rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) and [repository search](https://docs.github.com/en/rest/search/search).
+- Each uncached task uses up to six searches and 30 README requests. Anonymous access is limited to 60 core requests per hour and 10 searches per minute. A cold query can take a minute. The web app caps submissions at 12 per session. A new session resets that cap. Add centralized quotas before exposing a shared token to unrestricted traffic. See [GitHub rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) and [repository search](https://docs.github.com/en/rest/search/search).
 - The server caches searches for 24 hours and README responses for seven days. An expired response with an ETag is revalidated. Results can lag upstream changes. The app warns about partial results and does not silently substitute example data for live results.
 
 ## How it works
@@ -55,7 +55,11 @@ flowchart LR
   I --> J[Web UI or CLI]
 ```
 
-The score combines 55% relevance, 20% log-scaled popularity, 15% freshness and 10% documentation and metadata quality. Relevance blends BM25 with term coverage. The selection step discounts overlapping topics. Open **Why this score?** to see matching evidence and the diversity adjustment. Change [weights and cache settings](src/reposcout/data/config.toml) or [technology aliases](src/reposcout/data/tech_terms.yaml) and restart the process.
+The query builder expands [technology aliases](src/reposcout/data/tech_terms.yaml) and [intent phrases](src/reposcout/data/intent_terms.yaml). For example, “Go HTTP router with middleware” also looks for web frameworks written in Go. Four best-match searches are supplemented by up to two star-sorted searches. Every explicit filter stays attached. Selecting a username is optional.
+
+After filtering, each query contributes one rank per repository. The shortlist normally has 24 places for metadata and cross-query agreement, plus six places for otherwise overlooked high-ranking hits. Build and scaffolding requests can include templates. The README budget stays at 30.
+
+The score combines 55% relevance, 20% log-scaled popularity, 15% freshness and 10% documentation and metadata quality. Relevance combines normalized BM25 (45%), term coverage (30%) and the best position across query variants (25%). The selection step discounts overlapping topics. Open **Why this score?** to see matching evidence and the diversity adjustment. Change [weights and cache settings](src/reposcout/data/config.toml) or [technology aliases](src/reposcout/data/tech_terms.yaml) and restart the process.
 
 The system uses lexical matching. It can miss unfamiliar synonyms, rank incidental mentions highly or discard a relevant project during metadata filtering. Searches cover a bounded candidate pool and do not inspect implementation files. Scores depend on the current pool. Inspect the code, maintenance history and license before adopting a dependency.
 
@@ -63,18 +67,48 @@ The system uses lexical matching. It can miss unfamiliar synonyms, rank incident
 
 The [workloads](eval/workloads.yaml) contain ten developer tasks. The harness compares GitHub best match for each verbatim task with the end-to-end system. Precision@5 is the number of distinct matching repository names in the first five results divided by five.
 
-| Pilot workload | GitHub P@5 | RepoScout P@5 |
-|---|---:|---:|
-| Kubernetes monitoring with Prometheus | 0.00 | 0.60 |
+### Before and after · December 30, 2026 UTC
 
-The pilot used one task and five reference repositories. The labels were chosen after viewing the RepoScout example. Unlisted results may be relevant. This checks the evaluation pipeline and cannot establish a general improvement. The remaining nine tasks have not been run. No weights were tuned on the pilot.
+Mean precision@5 increased from **22% to 30%** on these ten development tasks. Five improved, four tied and one declined. GitHub best match scored 4% for the verbatim descriptions.
+
+| Task | GitHub | Previous | Updated |
+|---|---:|---:|---:|
+| Kubernetes monitoring with Prometheus | 0.00 | 0.60 | 0.40 |
+| Build a FastAPI backend with PostgreSQL | 0.00 | 0.00 | 0.20 |
+| React analytics dashboard with charts | 0.00 | 0.20 | 0.20 |
+| Provision an AWS EKS cluster using Terraform | 0.00 | 0.20 | 0.40 |
+| Python distributed task queue with Redis | 0.00 | 0.20 | 0.40 |
+| Go HTTP router with middleware | 0.20 | 0.40 | 0.60 |
+| Kubernetes GitOps continuous delivery | 0.20 | 0.40 | 0.40 |
+| Vector similarity search in Python | 0.00 | 0.00 | 0.20 |
+| Rust async web server | 0.00 | 0.20 | 0.20 |
+| Collect container logs and forward to Elasticsearch | 0.00 | 0.00 | 0.00 |
+| **Mean** | **0.04** | **0.22** | **0.30** |
+
+| Stage across ten tasks | Previous | Updated |
+|---|---:|---:|
+| Eligible candidates, counted separately per task | 1,488 | 1,920 |
+| Labeled projects in eligible pools | 24/40 | 33/40 |
+| Labeled projects shortlisted for README review | 18/40 | 30/40 |
+| Labeled projects in top five | 11/50 slots | 15/50 slots |
+| Repository search queries, excluding baseline | 44 | 60 |
+| README slots | 300 | 300 |
+
+[Previous rankings](eval/before/results.json) · [Updated rankings](eval/results.json) · [Previous audit](eval/before/retrieval-audit.json) · [Updated audit and generated queries](eval/retrieval-audit.json)
+
+**What changed.** The initial expansion alone improved retrieval but left precision@5 at 22%. The final version uses more targeted metadata and topic queries, allows relevant templates for build tasks, and carries the best query position into final relevance. The gain is for the combined changes. The Kubernetes monitoring task dropped from three labeled hits to two. Container logging still returned no top-five reference hit, although one reference reached the shortlist.
+
+**Method and limitations.** The original run used commit `65137e9`. The updated run reused cached responses for identical queries and READMEs, fetching new variants and missing documents from GitHub. Both runs used identical baseline lists, tasks and labels. The expanded search costs up to six queries instead of five per task. All ten updated shortlists had 30 indexed READMEs. This measures accuracy on a development set used to refine the system. It does not estimate performance on unseen tasks. The lists contain only three to five examples per task, so useful unlisted projects count as misses. The first task was labeled after viewing the pilot. Excluding it, labeled hits rose from 8/45 to 13/45, versus 2/45 for GitHub.
+
+### Reproduce the comparison
 
 ```bash
-python eval/run_eval.py --limit 1
-python eval/run_eval.py
+python eval/compare.py           # verify saved rankings offline
+python eval/run_eval.py --limit 1 # write a sample to eval/sample.json
+python eval/run_eval.py           # refresh results.json and retrieval-audit.json
 ```
 
-The first command writes `eval/pilot.json`. The second prints the full table and mean, then records ranked names and scores in `eval/results.json`. Budget up to 300 README fetches plus search requests for a cold full run. Use public-read authentication for that run. The evaluator stops if GitHub provides a partial report. Previously cached successful requests can be reused.
+Run from the repository root. The full live command overwrites the current results and audit, leaving the previous run in `eval/before/`. Budget up to 300 README fetches and 70 searches including GitHub baselines on a cold run. Use public-read authentication. The evaluator rejects incomplete reports. Results may change as GitHub and repository activity change.
 
 ## Tests and deployment
 
@@ -85,6 +119,8 @@ pytest --cov=reposcout --cov-report=term-missing
 docker build -t reposcout:local .
 docker run --rm -p 127.0.0.1:8501:8501 reposcout:local
 ```
+
+The responsive layout was tested at 25 widths from 320 to 1,440 pixels across Discover and Compare in both light and dark modes. Narrow screens place navigation on a dedicated row and keep horizontal scrolling inside the comparison table.
 
 CI uses mocked HTTP responses. The container runs as a non-root user. To pass a token, add `--env-file .env` before the image name. A disposable container loses its SQLite file on removal.
 

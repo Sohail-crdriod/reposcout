@@ -26,13 +26,18 @@ def main():
     limit = parser.parse_args().limit
     client = GitHub(token(), cache_path="reposcout.sqlite", retries=0)
     rows = []
+    audits = []
     try:
         for case in yaml.safe_load((HERE / "workloads.yaml").read_text())[:limit]:
             task, labels = case["task"], case["relevant"]
+            before = client.incomplete
             baseline = [
                 r["full_name"] for r in client.search(task, 5) if not r.get("private")
             ]
-            report = run(task, client)
+            if client.incomplete > before:
+                raise RuntimeError("Incomplete baseline search")
+            stages = {}
+            report = run(task, client, audit=stages)
             if report["warnings"]:
                 raise RuntimeError(report["warnings"])
             ranked = [item["repo"]["full_name"] for item in report["items"]]
@@ -46,10 +51,29 @@ def main():
                     scout_p5=precision(ranked, labels),
                 )
             )
+            references = {name.lower() for name in labels}
+            audits.append(
+                dict(
+                    task=task,
+                    reference_count=len(references),
+                    eligible_candidates=report["candidates"],
+                    reference_in_pool=sorted(references.intersection(stages["pool"])),
+                    reference_in_shortlist=sorted(
+                        references.intersection(stages["shortlist"])
+                    ),
+                    shortlisted=len(stages["shortlist"]),
+                    indexed=report["indexed"],
+                    github_hits=round(rows[-1]["baseline_p5"] * 5),
+                    reposcout_hits=round(rows[-1]["scout_p5"] * 5),
+                    queries=report["queries"],
+                )
+            )
             print(task, rows[-1]["baseline_p5"], rows[-1]["scout_p5"], flush=True)
     finally:
         client.close()
-    path = HERE / ("results.json" if limit == 10 else "pilot.json")
+    if limit == 10:
+        (HERE / "retrieval-audit.json").write_text(json.dumps(audits, indent=2) + "\n")
+    path = HERE / ("results.json" if limit == 10 else "sample.json")
     path.write_text(json.dumps(rows, indent=2) + "\n")
     print("| Task | GitHub P@5 | RepoScout P@5 |\n|---|---:|---:|")
     for r in rows:
