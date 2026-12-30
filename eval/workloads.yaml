@@ -1,0 +1,20 @@
+- task: Kubernetes monitoring with Prometheus
+  relevant: [prometheus-operator/kube-prometheus, prometheus-operator/prometheus-operator, prometheus-community/helm-charts, kubernetes/kube-state-metrics, dotdc/grafana-dashboards-kubernetes]
+- task: Build a FastAPI backend with PostgreSQL
+  relevant: [fastapi/full-stack-fastapi-template, fastapi/sqlmodel, sqlalchemy/sqlalchemy, psycopg/psycopg]
+- task: React analytics dashboard with charts
+  relevant: [recharts/recharts, tremorlabs/tremor, plouc/nivo, apache/superset]
+- task: Provision an AWS EKS cluster using Terraform
+  relevant: [terraform-aws-modules/terraform-aws-eks, aws-ia/terraform-aws-eks-blueprints, terraform-aws-modules/terraform-aws-vpc]
+- task: Python distributed task queue with Redis
+  relevant: [celery/celery, rq/rq, Bogdanp/dramatiq, python-arq/arq]
+- task: Go HTTP router with middleware
+  relevant: [go-chi/chi, gin-gonic/gin, labstack/echo, gofiber/fiber]
+- task: Kubernetes GitOps continuous delivery
+  relevant: [argoproj/argo-cd, fluxcd/flux2, argoproj/argo-rollouts, fluxcd/flux2-kustomize-helm-example]
+- task: Vector similarity search in Python
+  relevant: [facebookresearch/faiss, qdrant/qdrant-client, chroma-core/chroma, milvus-io/pymilvus]
+- task: Rust async web server
+  relevant: [tokio-rs/axum, actix/actix-web, hyperium/hyper, seanmonstar/warp]
+- task: Collect container logs and forward to Elasticsearch
+  relevant: [fluent/fluent-bit, fluent/fluentd, elastic/beats, vectordotdev/vector]

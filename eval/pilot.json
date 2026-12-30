@@ -1,0 +1,22 @@
+[
+  {
+    "task": "Kubernetes monitoring with Prometheus",
+    "asof": "2026-12-30T14:59:38.449069+00:00",
+    "github": [
+      "linuxacademy/content-kubernetes-prometheus-env",
+      "kuberhealthy/kuberhealthy",
+      "shazforiot/Monitoring-Kubernetes-with-Prometheus-Grafana",
+      "linuxacademy/content-kubernetes-prometheus-app",
+      "AmanPathak-DevOps/End-to-End-Kubernetes-Three-Tier-DevSecOps-Project"
+    ],
+    "reposcout": [
+      "prometheus-operator/prometheus-operator",
+      "prometheus-operator/kube-prometheus",
+      "robusta-dev/robusta",
+      "dotdc/grafana-dashboards-kubernetes",
+      "OT-CONTAINER-KIT/redis-operator"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.6
+  }
+]
