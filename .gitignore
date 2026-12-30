@@ -1,0 +1,12 @@
+.venv/
+*.egg-info/
+*.sqlite*
+.env*
+!.env.example
+.streamlit/secrets.toml
+__pycache__/
+.coverage*
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
