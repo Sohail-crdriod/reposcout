@@ -54,6 +54,23 @@ def prescore(r: Repo, words: list[str], now: datetime) -> float:
 def rank(repos: list[Repo], words: list[str], now: datetime) -> list[Recommendation]:
     if not repos:
         return []
+    if not words:
+        # Browsing an account has no free-text relevance signal.
+        pool = []
+        for repo in repos:
+            factors = signals(repo, now)
+            weights = C["weights"]
+            total = sum(weights[k] for k in factors)
+            final = sum(weights[k] * v for k, v in factors.items()) / total
+            score = ScoreBreakdown(
+                **factors,
+                relevance=0,
+                final=final,
+                matched_terms=[],
+                why="Owner search. Scored by popularity, freshness and quality only.",
+            )
+            pool.append(Recommendation(repo=repo, score=score))
+        return diversify(pool)
     docs = [document(r) for r in repos]
     model = bm25s.BM25()
     model.index(docs, show_progress=False)

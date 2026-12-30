@@ -17,3 +17,12 @@ def test_terms():
     assert not validate_query("AND " * 6)
     with pytest.raises(ValueError):
         queries("!!!")
+
+
+def test_owner():
+    assert all("user:octocat" in q.q for q in queries("python", owner="@Octocat"))
+    assert len(queries("", owner="abc-123")) == 1
+    with pytest.raises(ValueError):
+        queries("python", owner="foo org:bar")
+    with pytest.raises(ValueError):
+        queries("", owner="@")

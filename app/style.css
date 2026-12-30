@@ -66,7 +66,7 @@ button,
 select {
   cursor: pointer;
   border: 1px solid var(--edge);
-  background: white;
+  background: var(--paper);
   border-radius: 9px;
   padding: 9px 14px;
   font-size: 14px;
@@ -170,7 +170,7 @@ h1 span {
   color: #405950;
 }
 .bar {
-  background: white;
+  background: var(--paper);
   border: 1px solid #d7d9ce;
   border-radius: 14px;
   box-shadow: 0 4px 12px #203e3012;
@@ -184,7 +184,7 @@ input {
   flex: 1;
   font-size: 17px;
   color: var(--ink);
-  background: white;
+  background: var(--paper);
 }
 input:focus {
   outline: none;
@@ -213,7 +213,7 @@ input:focus {
 }
 .filters,
 .note {
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--edge);
   border-radius: 13px;
   padding: 18px;
@@ -269,7 +269,7 @@ h2 {
   right: 0;
   top: 100%;
   padding: 6px;
-  background: white;
+  background: var(--paper);
   box-shadow: 0 5px 20px #21332226;
   border-radius: 9px;
   z-index: 1;
@@ -279,7 +279,7 @@ h2 {
   border: none;
 }
 article {
-  background: white;
+  background: var(--paper);
   border: 1px solid var(--edge);
   border-radius: 16px;
   padding: 24px 28px;
@@ -954,4 +954,32 @@ tbody tr:hover > *:not([colspan]) {
   .comparebar > div {
     flex-basis: 100%;
   }
+}
+
+.filters .owner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.owner input {
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  padding: 9px 12px;
+  width: 160px;
+  font-size: 15px;
+  flex: 1 1 145px;
+}
+.owner input:focus {
+  outline: 2px solid var(--green);
+}
+.owner input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.filters .hint {
+  font-size: 13px;
+  color: var(--muted);
+  flex-basis: 100%;
 }

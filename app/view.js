@@ -164,7 +164,8 @@ export default function ({ parentElement, data, setTriggerValue }) {
     page: "Discover",
     limit: 5,
     sort: "Best match",
-    text: example ? "" : report.query,
+    text: example ? "" : (report.task ?? report.query),
+    owner: report.owner || "",
     language: "",
     stars: 10,
     days: 730,
@@ -195,6 +196,13 @@ export default function ({ parentElement, data, setTriggerValue }) {
       .join("")}</select>`;
   const stats = (r) =>
     `<div class="meta"><span><i style="background:${{ Go: "#00a8c5", TypeScript: "#3178c6", Python: "#3572a5", Rust: "#ad5940", JavaScript: "#e9c532" }[r.language] || "#9984c3"}"></i>${esc(r.language || "Other")}</span><span>${icon("star", 15)} ${r.stars.toLocaleString("en-US")}</span><span>${icon("fork", 15)} ${r.forks.toLocaleString("en-US")}</span><span>${icon("clock", 15)} Pushed ${esc(r.pushed_at.slice(0, 10))}</span></div>`;
+  function scoreWeights(score) {
+    if (score.matched_terms.length) return weights;
+    const { relevance, ...other } = weights;
+    return Object.fromEntries(
+      Object.entries(other).map(([k, w]) => [k, w / (1 - relevance)]),
+    );
+  }
   function card(x, i) {
     let r = x.repo,
       b = x.score,
@@ -210,7 +218,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
    ${
      open
        ? `<section class="detail"><b>${esc(b.why)}</b><div class="factors">${Object.entries(
-           weights,
+           scoreWeights(b),
          )
            .map(
              ([k, w]) =>
@@ -258,12 +266,12 @@ export default function ({ parentElement, data, setTriggerValue }) {
    discover
      ? `<div class="hero">${s.dark ? scenery.replaceAll("#f4f1e5", "#1b3437").replaceAll("#fa874d", "#ffe2a2").replaceAll("#c7cbb5", "#536d78").replaceAll("#73938a", "#396164") : scenery}<div class="intro"><h1>Find the right repo<span>.</span></h1>
  <p>Describe what you’re building. Get ranked GitHub repositories and see why they fit.</p></div>
- <form><div class="bar">${icon("search", 23)}<input required maxlength="300" aria-label="Describe your task" placeholder="What are you building?" value="${esc(s.text)}">
- ${button("filters", icon("filter") + " Filters" + (s.language || s.stars !== 10 || s.days !== 730 ? " •" : ""), "filter")}
+ <form><div class="bar">${icon("search", 23)}<input maxlength="300" aria-label="Describe your task" placeholder="What are you building?" value="${esc(s.text)}">
+ ${button("filters", icon("filter") + " Filters" + (s.owner || s.language || s.stars !== 10 || s.days !== 730 ? " •" : ""), "filter")}
  <button class="go" ${s.busy ? "disabled" : ""}>${s.busy ? "Searching…" : "Scout repos " + icon("arrow", 19)}</button></div>
  ${
    s.filters
-     ? `<div class="filters"><label>Language ${select("language", [["", "Any language"], "Python", "Go", "JavaScript", "TypeScript", "Rust", "Java", "Ruby", "C++", "C#", "PHP", "Swift", "Kotlin", "Shell", "HCL"], "Language")}</label>
+     ? `<div class="filters"><label class="owner">GitHub user <input name="owner" aria-label="GitHub user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="@username" value="${esc(s.owner)}"></label><label>Language ${select("language", [["", "Any language"], "Python", "Go", "JavaScript", "TypeScript", "Rust", "Java", "Ruby", "C++", "C#", "PHP", "Swift", "Kotlin", "Shell", "HCL"], "Language")}</label>
  <label>Minimum stars ${select("stars", [0, 10, 100, 1000, 5000], "Minimum stars")}</label>
  <label>Last push ${select(
    "days",
@@ -275,7 +283,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
      [3650, "10 years"],
    ],
    "Last push",
- )}</label>${button("reset", "Reset")}</div>`
+ )}</label>${button("reset", "Reset")}<span class="hint">Enter a username alone to browse public repositories, or add a task to narrow the results. User searches include zero-star projects unless you choose a minimum.</span></div>`
      : ""
  }
  </form></div>
@@ -308,7 +316,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
  ${shown.length ? `<div class="export">${button("export", icon("export") + "Export")}${s.export ? `<div class="menu">${button("json", "JSON") + button("md", "Markdown")}</div>` : ""}</div>` : ""}</div>
  ${discover && s.trace ? `<section class="note">${esc(report.asof.slice(0, 10))} · ${report.candidates} eligible repositories · ${report.indexed} READMEs · ${report.calls} API calls<h4>Generated queries</h4>${report.queries.map((q) => `<code>${esc(q)}</code>`).join("")}</section>` : ""}
  ${discover ? report.warnings.map((w) => `<p role="alert">${esc(report.readme_reset && w.includes("README limit") ? w.split("GitHub quota")[0] + "Try again after " + new Date(report.readme_reset * 1000).toLocaleTimeString(undefined, { timeZoneName: "short" }) + "." : w)}</p>`).join("") : ""}
- ${!shown.length ? `<section class="note">${discover ? "No matches. Try fewer technologies or lower the minimum stars." : compare ? "Use Compare on a result to add it here." : "Select the bookmark icon on a repository to save it."} ${button("Discover", "Discover repos")}</section>` : compare ? comparison() : shown.map(card).join("")}
+ ${!shown.length ? `<section class="note">${discover ? "No matches. Check the username, use fewer keywords or widen the filters." : compare ? "Use Compare on a result to add it here." : "Select the bookmark icon on a repository to save it."} ${button("Discover", "Discover repos")}</section>` : compare ? comparison() : shown.map(card).join("")}
  <footer>RepoScout &nbsp; / &nbsp; Public GitHub repositories ${discover ? " · " + esc(report.asof.slice(0, 10)) : ""}</footer></div>`;
   }
   function comparison() {
@@ -322,7 +330,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
         <div class="identity"><span>${esc(owner)}</span>${button("pick:" + i, icon("close", 16), "remove", "Remove " + esc(name))}</div>
         <a href="https://github.com/${encodeURI(id(x))}" target="_blank" rel="noopener noreferrer">${esc(name)} ${icon("out", 14)}</a>
         <div class="summary"><span class="dial" style="--amount:${value}%"><b>${value}</b></span>
-        <div>Match score<br><small>${value} / 100</small></div></div></th>`;
+        <div>${x.score.matched_terms.length ? "Match" : "Project"} score<br><small>${value} / 100</small></div></div></th>`;
       })
       .join("");
     const row = (label, values, bars = false, highlight = false) => {
@@ -338,6 +346,10 @@ export default function ({ parentElement, data, setTriggerValue }) {
         .join("")}</tr>`;
     };
     const factors = Object.keys(weights)
+      .filter(
+        (k) =>
+          k !== "relevance" || shown.every((x) => x.score.matched_terms.length),
+      )
       .map((k) =>
         row(
           k[0].toUpperCase() + k.slice(1),
@@ -394,11 +406,18 @@ export default function ({ parentElement, data, setTriggerValue }) {
       ${!factors && !details ? group("All displayed metrics match", " ") : ""}</tbody></table></div>`;
   }
   root.oninput = (e) => {
-    if (e.target.tagName === "INPUT") s.text = e.target.value;
+    if (e.target.name === "owner") {
+      s.owner = e.target.value;
+      if (!s.starsExplicit) {
+        s.stars = s.owner.trim() ? 0 : 10;
+        root.querySelector('[data-field="stars"]').value = String(s.stars);
+      }
+    } else if (e.target.tagName === "INPUT") s.text = e.target.value;
   };
   root.onchange = (e) => {
     let k = e.target.dataset.field;
     if (k) {
+      if (k === "stars") s.starsExplicit = true;
       s[k] = typeof s[k] === "number" ? Number(e.target.value) : e.target.value;
       draw();
       root
@@ -409,12 +428,18 @@ export default function ({ parentElement, data, setTriggerValue }) {
   root.onsubmit = (e) => {
     e.preventDefault();
     if (s.busy) return;
+    if (!s.text.trim() && !s.owner.trim()) {
+      s.toast = "Enter a task or a GitHub username in Filters.";
+      draw();
+      return;
+    }
+    s.toast = "";
     s.busy = true;
-    const { text, stars, language, days } = s;
+    const { text, stars, language, days, owner } = s;
     s.detail = null;
     s.trace = false;
     draw();
-    setTriggerValue("search", { text, stars, language, days });
+    setTriggerValue("search", { text, stars, language, days, owner });
   };
   root.onclick = (e) => {
     const action = e.target.closest("button")?.dataset.act;
@@ -440,7 +465,13 @@ export default function ({ parentElement, data, setTriggerValue }) {
         "React analytics dashboard with charts",
       ][i];
     if (key === "reset")
-      Object.assign(s, { language: "", stars: 10, days: 730 });
+      Object.assign(s, {
+        owner: "",
+        language: "",
+        starsExplicit: false,
+        stars: 10,
+        days: 730,
+      });
     if (key === "save" || key === "pick") {
       let list = key === "save" ? s.saved : s.chosen;
       if (has(list, x))

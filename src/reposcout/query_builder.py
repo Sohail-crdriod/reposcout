@@ -47,19 +47,36 @@ def validate_query(q: str) -> bool:
     return 0 < len(q) <= 256 and len(re.findall(r"\b(?:AND|OR|NOT)\b", q)) <= 5
 
 
+def normalize_owner(value: str) -> str:
+    name = value.strip().removeprefix("@")
+    if value.strip() and not re.fullmatch(
+        r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?", name
+    ):
+        raise ValueError(
+            "Enter a GitHub username such as octocat, without a URL or spaces."
+        )
+    return name.lower()
+
+
 def queries(
     text: str,
     language: str = "",
     stars: int = CONFIG["stars"],
     days: int = CONFIG["days"],
+    owner: str = "",
 ) -> list[SearchQuery]:
-    words = terms(text)
+    owner = normalize_owner(owner)
+    words = terms(text) if text.strip() or not owner else []
     if language and not re.fullmatch(r"[a-zA-Z0-9+#.-]{1,24}", language):
         raise ValueError("Invalid language")
     hint = next((w for w in words if w in LANGS), "")
     suffix = f" is:public archived:false fork:false stars:>={stars} pushed:>{date.today() - timedelta(days=days)}"
     if language:
         suffix += " language:" + language
+    if owner:
+        suffix += " user:" + owner
+        if not words:
+            return [SearchQuery(suffix.strip())]
     keys = [f'"{w}"' if " " in w else w for w in words]
     topics = " ".join("topic:" + w.replace(" ", "-") for w in words[:2])
     variants = [

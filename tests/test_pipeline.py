@@ -119,3 +119,33 @@ def test_quota_still_uses_cached_readmes(tmp_path, monkeypatch):
     assert "2 of 3" in result["warnings"][0] and result["readme_reset"]
     assert result["calls"] == len(result["queries"]) + 1
     client.close()
+
+
+def test_owner_only(monkeypatch):
+    monkeypatch.setattr("reposcout.github_client.time.sleep", lambda _: None)
+
+    def reply(request):
+        if request.url.path.endswith("readme"):
+            return httpx.Response(404)
+        assert "user:octocat" in request.url.params["q"]
+        return httpx.Response(
+            200,
+            json={
+                "items": [
+                    dict(
+                        full_name=name + "/demo",
+                        html_url="https://github.com/" + name + "/demo",
+                        stargazers_count=1,
+                        pushed_at="2026-01-01T00:00:00Z",
+                    )
+                    for name in ["Octocat", "other"]
+                ]
+            },
+        )
+
+    report = run(
+        "", GitHub(transport=httpx.MockTransport(reply)), owner="@Octocat", stars=0
+    )
+    assert report["query"] == "@octocat" and report["candidates"] == 1
+    assert report["items"][0]["score"]["matched_terms"] == []
+    assert 0 < report["items"][0]["score"]["final"] < 1

@@ -4,7 +4,7 @@ from .config import CONFIG, token
 from .enrich import readme
 from .github_client import AuthError, GitHub, GitHubAPIError, RateLimitExceeded
 from .models import Repo
-from .query_builder import queries, terms
+from .query_builder import normalize_owner, queries, terms
 from .scoring import prescore, rank
 
 
@@ -23,7 +23,8 @@ def eligible(row: dict) -> bool:
 
 def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
     now = datetime.now(UTC)
-    words = terms(text)
+    owner = normalize_owner(filters.get("owner", ""))
+    words = terms(text) if text.strip() or not owner else []
     variants = queries(text, **filters)
     pool = {}
     warnings = []
@@ -38,7 +39,9 @@ def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
             warnings.append(str(exc) + " Using partial results.")
             break
         for row in rows:
-            if eligible(row):
+            if eligible(row) and (
+                not owner or row["full_name"].split("/")[0].lower() == owner
+            ):
                 pool.setdefault(row["full_name"].lower(), Repo.parse(row))
     if client.incomplete > incomplete:
         warnings.append(
@@ -69,7 +72,9 @@ def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
         )
     items = rank(shortlist, words, now)
     return dict(
-        query=text,
+        query=(text.strip() + " @" + owner).strip() if owner else text,
+        owner=owner,
+        task=text,
         terms=words,
         queries=[q.q for q in variants],
         candidates=len(pool),

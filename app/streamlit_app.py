@@ -37,7 +37,9 @@ def submit():
             raise ValueError(
                 "Session limit reached. You can still browse and export saved results."
             )
-        if not 0 < len(args["text"].strip()) <= 300:
+        if len(args["text"]) > 300 or not (
+            args["text"].strip() or args.get("owner", "").strip()
+        ):
             raise ValueError("Enter a task of up to 300 characters.")
         if args["days"] not in (30, 180, 365, 730, 3650) or args["stars"] not in (
             0,
@@ -57,6 +59,7 @@ def submit():
             20,
             credential,
             language=args["language"],
+            owner=args.get("owner", ""),
             stars=args["stars"],
             days=args["days"],
         )

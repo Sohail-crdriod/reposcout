@@ -4,7 +4,7 @@
 
 Describe a development task, discover public GitHub projects to study and inspect why each one ranks. Start with five recommendations, expand to 10 or 20, compare three projects side by side and export a shortlist. The web app includes a real search snapshot for offline demos.
 
-[Architecture and interview guide](PROJECT_SPEC.md#implementation-and-interview-guide) · [Pilot evidence](eval/pilot.json) · [CI workflow](.github/workflows/ci.yml) · [MIT license](LICENSE)
+[Open the live app](https://reposcout.streamlit.app/) · [Architecture and interview guide](PROJECT_SPEC.md#implementation-and-interview-guide) · [Pilot evidence](eval/pilot.json) · [CI workflow](.github/workflows/ci.yml) · [MIT license](LICENSE)
 
 ![RepoScout discovery, score breakdown and comparison views](docs/demo.gif)
 
@@ -30,6 +30,8 @@ reposcout "Go HTTP router with middleware" --output picks.md
 ```
 
 Use the sun or moon button to change themes. The app initially follows the device setting and remembers manual changes in the browser. In **Compare**, choose **Differences only** to hide rows whose displayed values are identical. On narrow screens, swipe horizontally across the table. The metric labels stay in place.
+
+Under **Filters → GitHub user**, enter a username with or without `@`. Leave the task empty to browse that account’s eligible public projects by popularity, freshness and quality, or add keywords for task-specific ranking. User searches include zero-star projects by default. The last-push window and other filters still apply.
 
 ### Credentials and data
 
