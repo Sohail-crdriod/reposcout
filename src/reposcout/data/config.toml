@@ -1,0 +1,15 @@
+search_ttl=86400
+readme_ttl=604800
+stars=10
+days=730
+exclude_templates=true
+exclude_lists=true
+pool=30
+size_kb=50
+star_cap=50000
+diversity=0.08
+[weights]
+relevance=0.55
+popularity=0.20
+freshness=0.15
+quality=0.10
