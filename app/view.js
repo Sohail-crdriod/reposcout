@@ -1,4 +1,6 @@
 const paths = {
+  moon: "M20 14A9 9 0 0 1 10 3 9 9 0 1 0 20 14Z",
+  sun: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
   search: "M16 16l5 5 M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0",
   save: "M6 3h12v18l-6-4-6 4Z",
   compare: "M3 5h7v14H3z M14 5h7v14h-7z",
@@ -151,6 +153,13 @@ export default function ({ parentElement, data, setTriggerValue }) {
   };
   const s = (root.state ??= {
     saved: read(),
+    dark: (() => {
+      try {
+        const t = localStorage.getItem("scout.theme");
+        if (t) return t === "dark";
+      } catch {}
+      return matchMedia("(prefers-color-scheme: dark)").matches;
+    })(),
     chosen: [],
     page: "Discover",
     limit: 5,
@@ -229,9 +238,10 @@ export default function ({ parentElement, data, setTriggerValue }) {
         shown.sort((a, b) => b.repo.pushed_at.localeCompare(a.repo.pushed_at));
       shown = shown.slice(0, s.limit);
     }
+    root.classList.toggle("dark", s.dark);
     root.innerHTML = `<header><nav><div class="brand">${icon("compass", 33)}RepoScout</div>
  ${["Discover", "Saved", "Compare"].map((name, i) => button(name, icon(["search", "save", "compare"][i]) + name + (i ? `<small>${i === 1 ? s.saved.length : s.chosen.length}</small>` : ""), s.page === name ? "selected" : "")).join("")}
- ${button("help", icon("info") + "How it works", "help")}</nav></header>
+ ${button("help", icon("info") + "How it works", "help")}${button("theme", icon(s.dark ? "sun" : "moon", 20), "theme", s.dark ? "Switch to light mode" : "Switch to dark mode")}</nav></header>
  <div class="wrap">
  ${
    s.help
@@ -246,7 +256,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
  }
  ${
    discover
-     ? `<div class="hero">${scenery}<div class="intro"><h1>Find the right repo<span>.</span></h1>
+     ? `<div class="hero">${s.dark ? scenery.replaceAll("#f4f1e5", "#1b3437").replaceAll("#fa874d", "#ffe2a2").replaceAll("#c7cbb5", "#536d78").replaceAll("#73938a", "#396164") : scenery}<div class="intro"><h1>Find the right repo<span>.</span></h1>
  <p>Describe what you’re building. Get ranked GitHub repositories and see why they fit.</p></div>
  <form><div class="bar">${icon("search", 23)}<input required maxlength="300" aria-label="Describe your task" placeholder="What are you building?" value="${esc(s.text)}">
  ${button("filters", icon("filter") + " Filters" + (s.language || s.stars !== 10 || s.days !== 730 ? " •" : ""), "filter")}
@@ -297,13 +307,91 @@ export default function ({ parentElement, data, setTriggerValue }) {
  }
  ${shown.length ? `<div class="export">${button("export", icon("export") + "Export")}${s.export ? `<div class="menu">${button("json", "JSON") + button("md", "Markdown")}</div>` : ""}</div>` : ""}</div>
  ${discover && s.trace ? `<section class="note">${esc(report.asof.slice(0, 10))} · ${report.candidates} eligible repositories · ${report.indexed} READMEs · ${report.calls} API calls<h4>Generated queries</h4>${report.queries.map((q) => `<code>${esc(q)}</code>`).join("")}</section>` : ""}
- ${discover ? report.warnings.map((w) => `<p role="alert">${esc(w)}</p>`).join("") : ""}
+ ${discover ? report.warnings.map((w) => `<p role="alert">${esc(report.readme_reset && w.includes("README limit") ? w.split("GitHub quota")[0] + "Try again after " + new Date(report.readme_reset * 1000).toLocaleTimeString(undefined, { timeZoneName: "short" }) + "." : w)}</p>`).join("") : ""}
  ${!shown.length ? `<section class="note">${discover ? "No matches. Try fewer technologies or lower the minimum stars." : compare ? "Use Compare on a result to add it here." : "Select the bookmark icon on a repository to save it."} ${button("Discover", "Discover repos")}</section>` : compare ? comparison() : shown.map(card).join("")}
  <footer>RepoScout &nbsp; / &nbsp; Public GitHub repositories ${discover ? " · " + esc(report.asof.slice(0, 10)) : ""}</footer></div>`;
   }
   function comparison() {
-    return `${new Set(shown.map((x) => x.task)).size > 1 ? '<p class="note">These scores come from different searches. Compare the underlying signals instead of the totals.</p>' : ""}<div class="table"><table><thead><tr><th>Repository</th>${shown.map((x, i) => `<th>${link(x)}${button("pick:" + i, "Remove")}</th>`).join("")}</tr></thead>
- <tbody>${["task", "language", "license", "stars", "forks", "open_issues", "pushed_at", "matched_terms", ...Object.keys(weights), "final"].map((k) => `<tr><th>${k.replaceAll("_", " ")}</th>${shown.map((x) => `<td>${esc(k === "task" ? x.task : k in x.repo ? (x.repo[k] ?? "Unknown") : k === "matched_terms" ? x.score[k].join(", ") : pct(x.score[k]) + "/100")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    const mixed = new Set(shown.map((x) => x.task)).size > 1;
+    const samePool = !mixed && shown.length > 1;
+    const headers = shown
+      .map((x, i) => {
+        const [owner, name] = id(x).split("/");
+        const value = pct(x.score.final);
+        return `<th scope="col" class="project tone${i}">
+        <div class="identity"><span>${esc(owner)}</span>${button("pick:" + i, icon("close", 16), "remove", "Remove " + esc(name))}</div>
+        <a href="https://github.com/${encodeURI(id(x))}" target="_blank" rel="noopener noreferrer">${esc(name)} ${icon("out", 14)}</a>
+        <div class="summary"><span class="dial" style="--amount:${value}%"><b>${value}</b></span>
+        <div>Match score<br><small>${value} / 100</small></div></div></th>`;
+      })
+      .join("");
+    const row = (label, values, bars = false, highlight = false) => {
+      if (s.diff && shown.length > 1 && new Set(values).size === 1) return "";
+      const best = highlight && values.length > 1 ? Math.max(...values) : null;
+      return `<tr><th scope="row">${label}</th>${values
+        .map((v, i) => {
+          const lead = v === best && values.filter((x) => x === v).length === 1;
+          const display = typeof v === "number" ? v.toLocaleString() : esc(v);
+          return `<td class="tone${i}"><div class="reading">${display}${bars ? "%" : ""}${lead ? '<span class="lead">Highest</span>' : ""}</div>
+        ${bars ? `<div class="track"><div style="width:${v}%"></div></div>` : ""}</td>`;
+        })
+        .join("")}</tr>`;
+    };
+    const factors = Object.keys(weights)
+      .map((k) =>
+        row(
+          k[0].toUpperCase() + k.slice(1),
+          shown.map((x) => pct(x.score[k])),
+          true,
+          k !== "relevance" || samePool,
+        ),
+      )
+      .join("");
+    const details =
+      [
+        ["Stars", "stars"],
+        ["Forks", "forks"],
+        ["Open issues & PRs", "open_issues"],
+        ["Last push", "pushed_at"],
+        ["Language", "language"],
+        ["License", "license"],
+      ]
+        .map(([label, k]) =>
+          row(
+            label,
+            shown.map((x) =>
+              k === "pushed_at"
+                ? new Date(x.repo[k]).toLocaleDateString(undefined, {
+                    dateStyle: "medium",
+                  })
+                : (x.repo[k] ?? "Unknown"),
+            ),
+          ),
+        )
+        .join("") +
+      row(
+        "Matched terms",
+        shown.map((x) => x.score.matched_terms.join(", ")),
+      );
+    const group = (title, rows) =>
+      rows
+        ? `<tr class="group"><th colspan="${shown.length + 1}">${title}</th></tr>${rows}`
+        : "";
+    return `<section class="comparebar"><div>${mixed ? "Different searches use different score scales. Compare the individual signals." : esc(shown[0].task || "Saved projects")}</div>
+      ${shown.length > 1 ? button("diff", s.diff ? "Show all rows" : "Differences only", s.diff ? "active" : "") : ""}
+      ${shown.length < 3 ? button("Discover", "+ Add repository") : ""}</section>
+      <div class="table" tabindex="0" aria-label="Repository comparison"><table>
+      <thead><tr><th scope="col"><span class="cut">Comparing</span><b>${shown.length} of 3</b></th>${headers}</tr></thead>
+      <tbody>${
+        mixed
+          ? row(
+              "Task",
+              shown.map((x) => x.task || "Unknown"),
+            )
+          : ""
+      }
+      ${group("Score breakdown", factors)}${group("Project details", details)}
+      ${!factors && !details ? group("All displayed metrics match", " ") : ""}</tbody></table></div>`;
   }
   root.oninput = (e) => {
     if (e.target.tagName === "INPUT") s.text = e.target.value;
@@ -337,6 +425,13 @@ export default function ({ parentElement, data, setTriggerValue }) {
     s.export = key === "export" && !s.export;
     if (["Discover", "Saved", "Compare"].includes(key)) s.page = key;
     if (["filters", "help", "trace"].includes(key)) s[key] = !s[key];
+    if (key === "theme") {
+      s.dark = !s.dark;
+      try {
+        localStorage.setItem("scout.theme", s.dark ? "dark" : "light");
+      } catch {}
+    }
+    if (key === "diff") s.diff = !s.diff;
     if (key === "why") s.detail = s.detail === id(x) ? null : id(x);
     if (key === "try")
       s.text = [

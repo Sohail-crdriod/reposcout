@@ -41,6 +41,7 @@ class GitHub:
         self.retries = retries
         self.calls = 0
         self.incomplete = 0
+        self.readme_reset = 0.0
         self.cache = Cache(cache_path) if cache_path else None
 
     def close(self):
@@ -68,6 +69,8 @@ class GitHub:
                 return cached
             if etag:
                 headers["If-None-Match"] = etag
+        if raw and self.readme_reset > time.time():
+            raise RateLimitExceeded(self.readme_reset)
         for attempt in range(self.retries + 1):
             with _lock:
                 if not raw:
@@ -92,7 +95,10 @@ class GitHub:
                 elif h.get("x-ratelimit-remaining") == "0" and "x-ratelimit-reset" in h:
                     wait = max(1, int(h["x-ratelimit-reset"]) - time.time())
                 if attempt == self.retries:
-                    raise RateLimitExceeded(time.time() + wait)
+                    reset = time.time() + wait
+                    if raw:
+                        self.readme_reset = reset
+                    raise RateLimitExceeded(reset)
                 time.sleep(wait)
                 continue
             if raw and code == 404:

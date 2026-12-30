@@ -47,12 +47,14 @@ def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
     shortlist = sorted(
         pool.values(), key=lambda r: prescore(r, words, now), reverse=True
     )[: CONFIG["pool"]]
+    skipped = 0
+    reset = None
     for repo in shortlist:
         try:
             repo.readme_excerpt = readme(client, repo.full_name)
         except RateLimitExceeded as exc:
-            warnings.append(str(exc) + " Some README files were skipped.")
-            break
+            skipped += 1
+            reset = exc.reset
         except AuthError:
             raise
         except GitHubAPIError:
@@ -60,12 +62,18 @@ def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
             if len(warnings) >= 3:
                 warnings.append("Stopped README requests after repeated failures.")
                 break
+    if skipped:
+        warnings.append(
+            f"GitHub’s README limit was reached. {skipped} of {len(shortlist)} projects were evaluated using metadata alone because of the limit. "
+            + str(RateLimitExceeded(reset))
+        )
     items = rank(shortlist, words, now)
     return dict(
         query=text,
         terms=words,
         queries=[q.q for q in variants],
         candidates=len(pool),
+        readme_reset=reset,
         indexed=sum(bool(r.readme_excerpt) for r in shortlist),
         calls=client.calls - start,
         asof=now.isoformat(),

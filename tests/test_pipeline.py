@@ -88,3 +88,34 @@ def test_exclusions():
     for key in ["fork", "archived", "private", "disabled", "mirror_url", "is_template"]:
         assert not eligible({"pushed_at": "x", key: True, "full_name": "a/b"})
     assert not eligible({"pushed_at": "x", "full_name": "team/awesome-python"})
+
+
+def test_quota_still_uses_cached_readmes(tmp_path, monkeypatch):
+    monkeypatch.setattr("reposcout.github_client.time.sleep", lambda t: None)
+    rows = [
+        dict(
+            full_name=f"{name}/docker",
+            html_url=f"https://github.com/{name}/docker",
+            stargazers_count=1000 - i * 100,
+            pushed_at="2025-01-01T00:00:00Z",
+        )
+        for i, name in enumerate("abc")
+    ]
+
+    def reply(request):
+        if request.url.path.endswith("readme"):
+            if "/c/" in request.url.path:
+                return httpx.Response(200, text="docker")
+            assert "/a/" in request.url.path
+            return httpx.Response(429, headers={"retry-after": "240"})
+        return httpx.Response(200, json={"items": rows})
+
+    client = GitHub(
+        transport=httpx.MockTransport(reply), retries=0, cache_path=tmp_path / "db"
+    )
+    client.get("https://api.github.com/repos/c/docker/readme", raw=True)
+    result = run("docker", client)
+    assert result["indexed"] == 1
+    assert "2 of 3" in result["warnings"][0] and result["readme_reset"]
+    assert result["calls"] == len(result["queries"]) + 1
+    client.close()

@@ -1,5 +1,7 @@
 # RepoScout
 
+[![CI](https://github.com/Sohail-crdriod/reposcout/actions/workflows/ci.yml/badge.svg)](https://github.com/Sohail-crdriod/reposcout/actions/workflows/ci.yml)
+
 Describe a development task, discover public GitHub projects to study and inspect why each one ranks. Start with five recommendations, expand to 10 or 20, compare three projects side by side and export a shortlist. The web app includes a real search snapshot for offline demos.
 
 [Architecture and interview guide](PROJECT_SPEC.md#implementation-and-interview-guide) · [Pilot evidence](eval/pilot.json) · [CI workflow](.github/workflows/ci.yml) · [MIT license](LICENSE)
@@ -26,6 +28,8 @@ reposcout "Kubernetes monitoring with Prometheus"
 reposcout "Redis task queue" --language Python --stars 100 --days 365 --top 10 --output picks.json
 reposcout "Go HTTP router with middleware" --output picks.md
 ```
+
+Use the sun or moon button to change themes. The app initially follows the device setting and remembers manual changes in the browser. In **Compare**, choose **Differences only** to hide rows whose displayed values are identical. On narrow screens, swipe horizontally across the table. The metric labels stay in place.
 
 ### Credentials and data
 
@@ -82,4 +86,4 @@ docker run --rm -p 127.0.0.1:8501:8501 reposcout:local
 
 CI uses mocked HTTP responses. The container runs as a non-root user. To pass a token, add `--env-file .env` before the image name. A disposable container loses its SQLite file on removal.
 
-For [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), connect the published repository, select the main branch and `app/streamlit_app.py`, and choose Python 3.12. Set any token in the host’s secrets panel. The root [requirements file](requirements.txt) installs the local package and its declared dependencies. See [dependency setup](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies). Public hosting and remote CI have not been verified.
+For [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), connect the published repository, select the main branch and `app/streamlit_app.py`, and choose Python 3.12. Set any token in the host’s secrets panel. The root [requirements file](requirements.txt) installs the local package and its declared dependencies. See [dependency setup](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
