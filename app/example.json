@@ -50,7 +50,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.0
       },
       "rank": 1
@@ -92,7 +92,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.035555555555555556
       },
       "rank": 2
@@ -146,7 +146,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
         "penalty": 0.011428571428571429
       },
       "rank": 3
@@ -198,7 +198,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
         "penalty": 0.018181818181818184
       },
       "rank": 4
@@ -248,7 +248,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.02
       },
       "rank": 5
@@ -294,7 +294,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.01846153846153846
       },
       "rank": 6
@@ -343,7 +343,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.015
       },
       "rank": 7
@@ -386,7 +386,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.024
       },
       "rank": 8
@@ -439,7 +439,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.017391304347826087
       },
       "rank": 9
@@ -481,7 +481,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
         "penalty": 0.026666666666666665
       },
       "rank": 10
@@ -524,7 +524,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.021818181818181816
       },
       "rank": 11
@@ -568,7 +568,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
         "penalty": 0.021333333333333333
       },
       "rank": 12
@@ -612,7 +612,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
         "penalty": 0.022857142857142857
       },
       "rank": 13
@@ -660,7 +660,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
         "penalty": 0.016842105263157894
       },
       "rank": 14
@@ -703,7 +703,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.024
       },
       "rank": 15
@@ -755,7 +755,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, monitoring.",
         "penalty": 0.017777777777777778
       },
       "rank": 16
@@ -799,7 +799,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.022857142857142857
       },
       "rank": 17
@@ -842,7 +842,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.02
       },
       "rank": 18
@@ -882,7 +882,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.05333333333333334
       },
       "rank": 19
@@ -924,7 +924,7 @@
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README indexed.",
+        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
         "penalty": 0.022857142857142857
       },
       "rank": 20

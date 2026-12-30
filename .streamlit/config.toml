@@ -1,0 +1,9 @@
+[theme]
+base="light"
+backgroundColor="#faf9f4"
+primaryColor="#ba431e"
+[client]
+toolbarMode="minimal"
+showErrorDetails="none"
+[browser]
+gatherUsageStats=false

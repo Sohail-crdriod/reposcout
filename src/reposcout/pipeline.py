@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 
 from .config import CONFIG, token
 from .enrich import readme
-from .github_client import GitHub, RateLimitExceeded
+from .github_client import AuthError, GitHub, GitHubAPIError, RateLimitExceeded
 from .models import Repo
 from .query_builder import queries, terms
 from .scoring import prescore, rank
@@ -28,6 +28,7 @@ def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
     pool = {}
     warnings = []
     start = client.calls
+    incomplete = client.incomplete
     for query in variants:
         try:
             rows = client.search(query.q, query.per_page)
@@ -39,6 +40,10 @@ def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
         for row in rows:
             if eligible(row):
                 pool.setdefault(row["full_name"].lower(), Repo.parse(row))
+    if client.incomplete > incomplete:
+        warnings.append(
+            "GitHub timed out on part of the search. Results may be incomplete."
+        )
     shortlist = sorted(
         pool.values(), key=lambda r: prescore(r, words, now), reverse=True
     )[: CONFIG["pool"]]
@@ -48,6 +53,13 @@ def run(text: str, client: GitHub, top: int = 5, **filters) -> dict:
         except RateLimitExceeded as exc:
             warnings.append(str(exc) + " Some README files were skipped.")
             break
+        except AuthError:
+            raise
+        except GitHubAPIError:
+            warnings.append(f"Could not read {repo.full_name}. Using its metadata.")
+            if len(warnings) >= 3:
+                warnings.append("Stopped README requests after repeated failures.")
+                break
     items = rank(shortlist, words, now)
     return dict(
         query=text,

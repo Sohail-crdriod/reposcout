@@ -40,6 +40,7 @@ class GitHub:
         self.rate = {}
         self.retries = retries
         self.calls = 0
+        self.incomplete = 0
         self.cache = Cache(cache_path) if cache_path else None
 
     def close(self):
@@ -117,7 +118,8 @@ class GitHub:
             response = self.get(url)
             data = response.json()
             if data.get("incomplete_results"):
-                logging.warning("GitHub returned partial results")
+                self.incomplete += 1
+                logging.getLogger(__name__).warning("GitHub returned partial results")
             items.extend(data["items"])
             url = response.links.get("next", {}).get("url")
             if not url:

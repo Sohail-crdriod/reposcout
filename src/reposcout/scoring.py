@@ -70,12 +70,16 @@ def rank(repos: list[Repo], words: list[str], now: datetime) -> list[Recommendat
         factors = signals(r, now)
         factors["relevance"] = 0.7 * norm + 0.3 * len(tech & found) / len(tech)
         final = sum(factors[k] * v for k, v in C["weights"].items())
-        why = (
-            "Matches "
-            + ", ".join(matched)
-            + ". "
-            + ("README indexed." if r.readme_excerpt else "Metadata only.")
-        )
+        in_readme = set(tokens(r.readme_excerpt))
+        evidence = [word for word in matched if word in in_readme]
+        missing = [word for word in words if word not in found]
+        why = "Matches " + ", ".join(matched) + "."
+        if evidence:
+            why += " README mentions " + ", ".join(evidence) + "."
+        else:
+            why += " Matches come from project metadata."
+        if missing:
+            why += " No exact match for " + ", ".join(missing) + "."
         score = ScoreBreakdown(**factors, final=final, matched_terms=matched, why=why)
         pool.append(Recommendation(repo=r, score=score))
     return diversify(pool)

@@ -27,3 +27,64 @@ def test_pipeline(monkeypatch):
     assert report["candidates"] == 1 and report["indexed"] == 0
     for fmt in ["json", "md"]:
         assert "a/docker" in render(report, fmt)
+
+
+def test_readme_and_cache(tmp_path, monkeypatch):
+    from reposcout import pipeline
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("reposcout.github_client.time.sleep", lambda t: None)
+    row = dict(
+        full_name="team/redis",
+        html_url="https://github.com/team/redis",
+        stargazers_count=500,
+        pushed_at="2026-01-01T00:00:00Z",
+    )
+
+    def reply(request):
+        if request.url.path.endswith("readme"):
+            assert "raw" in request.headers["accept"]
+            return httpx.Response(
+                200,
+                text="<p>Redis</p> ![kafka](badge) [queues](link)"
+                + " " * 8000
+                + "postgres",
+            )
+        return httpx.Response(200, json={"items": [row]})
+
+    monkeypatch.setattr(
+        pipeline,
+        "GitHub",
+        lambda *args, **kw: GitHub(transport=httpx.MockTransport(reply), **kw),
+    )
+    result = pipeline.search("redis queues kafka postgres")
+    assert result["indexed"] == 1
+    assert result["items"][0]["score"]["matched_terms"] == ["redis", "queues"]
+    assert "readme_excerpt" not in result["items"][0]["repo"]
+    assert pipeline.search("redis queues kafka postgres")["calls"] == 0
+
+
+def test_degraded(monkeypatch):
+    monkeypatch.setattr("reposcout.github_client.time.sleep", lambda t: None)
+    row = dict(
+        full_name="a/docker",
+        html_url="https://github.com/a/docker",
+        stargazers_count=200,
+        pushed_at="2025-01-01T00:00:00Z",
+    )
+
+    def reply(request):
+        if request.url.path.endswith("readme"):
+            return httpx.Response(429)
+        return httpx.Response(200, json={"items": [row], "incomplete_results": True})
+
+    report = run("docker", GitHub(transport=httpx.MockTransport(reply), retries=0))
+    assert len(report["warnings"]) == 2 and len(report["items"]) == 1
+
+
+def test_exclusions():
+    from reposcout.pipeline import eligible
+
+    for key in ["fork", "archived", "private", "disabled", "mirror_url", "is_template"]:
+        assert not eligible({"pushed_at": "x", key: True, "full_name": "a/b"})
+    assert not eligible({"pushed_at": "x", "full_name": "team/awesome-python"})
