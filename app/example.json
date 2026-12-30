@@ -1,5 +1,7 @@
 {
   "query": "Kubernetes monitoring with Prometheus",
+  "owner": "",
+  "task": "Kubernetes monitoring with Prometheus",
   "terms": [
     "kubernetes",
     "prometheus",
@@ -9,12 +11,15 @@
     "kubernetes prometheus monitoring in:name,description,readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
     "topic:kubernetes topic:prometheus is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
     "kubernetes prometheus is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
-    "kubernetes monitoring in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30"
+    "kubernetes monitoring in:readme is:public archived:false fork:false stars:>=10 pushed:>2024-12-30",
+    "kubernetes prometheus in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]",
+    "kubernetes in:name,description is:public archived:false fork:false stars:>=10 pushed:>2024-12-30 [sort=stars]"
   ],
-  "candidates": 122,
+  "candidates": 198,
+  "readme_reset": null,
   "indexed": 30,
-  "calls": 34,
-  "asof": "2026-12-30T14:52:00.905526+00:00",
+  "calls": 0,
+  "asof": "2026-12-30T21:13:53.245040+00:00",
   "warnings": [],
   "items": [
     {
@@ -23,7 +28,7 @@
         "html_url": "https://github.com/prometheus-operator/prometheus-operator",
         "description": "Prometheus Operator creates/configures/manages Prometheus clusters atop Kubernetes",
         "stars": 10005,
-        "forks": 3920,
+        "forks": 3919,
         "open_issues": 288,
         "language": "Go",
         "topics": [
@@ -42,18 +47,113 @@
       "score": {
         "relevance": 1.0,
         "popularity": 0.8513042433970327,
-        "freshness": 0.9998809712993266,
+        "freshness": 0.9993779408247394,
         "quality": 1.0,
-        "final": 0.9702429943743056,
+        "final": 0.9701675398031175,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 6 searches, best position #1. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.0
       },
       "rank": 1
+    },
+    {
+      "repo": {
+        "full_name": "prometheus/prometheus",
+        "html_url": "https://github.com/prometheus/prometheus",
+        "description": "The Prometheus monitoring system and time series database.",
+        "stars": 68542,
+        "forks": 11239,
+        "open_issues": 1353,
+        "language": "Go",
+        "topics": [
+          "alerting",
+          "graphing",
+          "hacktoberfest",
+          "metrics",
+          "monitoring",
+          "prometheus",
+          "time-series"
+        ],
+        "license": "Apache-2.0",
+        "archived": false,
+        "fork": false,
+        "created_at": "2012-11-24T11:14:12Z",
+        "pushed_at": "2026-12-30T15:31:29Z",
+        "size_kb": 301118
+      },
+      "score": {
+        "relevance": 0.9432753147490573,
+        "popularity": 1.0,
+        "freshness": 0.9995488945893517,
+        "quality": 1.0,
+        "final": 0.9687337573003844,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #1. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.04
+      },
+      "rank": 2
+    },
+    {
+      "repo": {
+        "full_name": "netdata/netdata",
+        "html_url": "https://github.com/netdata/netdata",
+        "description": "Full-stack observability \u00b7 Metrics \u00b7 Logs \u00b7 Traces \u00b7 Flows \u00b7 Topology \u00b7 Infrastructure \u00b7 APM \u00b7 NPM \u00b7 DBM \u00b7 RUM \u00b7 Synthetics \u00b7 Cloud \u00b7 AI SRE \u00b7 OpenTelemetry \u00b7 SNMP \u00b7 NetFlow/IPFIX/sFlow \u00b7 IPMI \u00b7 Redfish \u00b7 2000+ integrations",
+        "stars": 82083,
+        "forks": 6798,
+        "open_issues": 491,
+        "language": "Go",
+        "topics": [
+          "ai",
+          "anomaly-detection",
+          "dashboard",
+          "data-visualization",
+          "database",
+          "devops",
+          "docker",
+          "grafana",
+          "kubernetes",
+          "linux",
+          "mcp",
+          "monitoring",
+          "mysql",
+          "netdata",
+          "observability",
+          "opentelemetry",
+          "postgresql",
+          "prometheus",
+          "self-hosted",
+          "sysadmin"
+        ],
+        "license": "GPL-3.0",
+        "archived": false,
+        "fork": false,
+        "created_at": "2013-06-17T18:39:10Z",
+        "pushed_at": "2026-12-30T15:40:17Z",
+        "size_kb": 362890
+      },
+      "score": {
+        "relevance": 0.8611774388778092,
+        "popularity": 1.0,
+        "freshness": 0.9995604857335397,
+        "quality": 1.0,
+        "final": 0.9235816642428261,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 3 searches, best position #2. README mentions monitoring.",
+        "penalty": 0.011428571428571429
+      },
+      "rank": 3
     },
     {
       "repo": {
@@ -82,20 +182,123 @@
         "size_kb": 17267
       },
       "score": {
-        "relevance": 0.9556502476780881,
+        "relevance": 0.9508125086798763,
         "popularity": 0.8279052690883848,
-        "freshness": 0.9987354868968589,
+        "freshness": 0.9982330327044284,
         "quality": 1.0,
-        "final": 0.9409990130751542,
+        "final": 0.9382628884972732,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 5 searches, best position #2. README mentions kubernetes, prometheus, monitoring.",
         "penalty": 0.035555555555555556
       },
-      "rank": 2
+      "rank": 4
+    },
+    {
+      "repo": {
+        "full_name": "VictoriaMetrics/VictoriaMetrics",
+        "html_url": "https://github.com/VictoriaMetrics/VictoriaMetrics",
+        "description": "VictoriaMetrics: fast, cost-effective monitoring solution and time series database",
+        "stars": 18450,
+        "forks": 1865,
+        "open_issues": 867,
+        "language": "Go",
+        "topics": [
+          "database",
+          "grafana",
+          "graphite",
+          "influxdb",
+          "kubernetes",
+          "metrics",
+          "monitoring",
+          "observability",
+          "opentelemetry",
+          "opentsdb",
+          "otlp",
+          "prometheus",
+          "promql",
+          "thanos",
+          "tsdb"
+        ],
+        "license": "Apache-2.0",
+        "archived": false,
+        "fork": false,
+        "created_at": "2018-09-30T09:58:01Z",
+        "pushed_at": "2026-12-30T14:54:17Z",
+        "size_kb": 403495
+      },
+      "score": {
+        "relevance": 0.8814957339068925,
+        "popularity": 0.9078610885820994,
+        "freshness": 0.9994998971467061,
+        "quality": 1.0,
+        "final": 0.9163198559372167,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #5. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.02
+      },
+      "rank": 5
+    },
+    {
+      "repo": {
+        "full_name": "SigNoz/signoz",
+        "html_url": "https://github.com/SigNoz/signoz",
+        "description": "SigNoz is an open-source, OpenTelemetry-native observability platform for your team and their AI agents. Get logs, metrics, and traces in one tool with features like APM, distributed tracing, log management, infra monitoring, etc. Combined with SigNoz MCP and a native AI teammate (in SigNoz Cloud) it helps you build more resilient apps.",
+        "stars": 32921,
+        "forks": 2697,
+        "open_issues": 1746,
+        "language": "TypeScript",
+        "topics": [
+          "ai-observability",
+          "apm",
+          "application-monitoring",
+          "distributed-tracing",
+          "go",
+          "good-first-issue",
+          "jaeger",
+          "log",
+          "logs",
+          "metrics",
+          "monitoring",
+          "nextjs",
+          "observability",
+          "open-source",
+          "opentelemetry",
+          "prometheus",
+          "reactjs",
+          "self-hosted",
+          "tracing",
+          "typescript"
+        ],
+        "license": null,
+        "archived": false,
+        "fork": false,
+        "created_at": "2021-01-03T12:44:36Z",
+        "pushed_at": "2026-12-30T15:39:59Z",
+        "size_kb": 144343
+      },
+      "score": {
+        "relevance": 0.8718623731403663,
+        "popularity": 0.9613761858635466,
+        "freshness": 0.9995600905786839,
+        "quality": 0.8,
+        "final": 0.9017335559867135,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #4. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.016
+      },
+      "rank": 6
     },
     {
       "repo": {
@@ -136,20 +339,188 @@
         "size_kb": 190288
       },
       "score": {
-        "relevance": 0.9278621931552009,
+        "relevance": 0.8900325680414181,
         "popularity": 0.7447468602590702,
-        "freshness": 0.99981322671482,
+        "freshness": 0.99931023032188,
         "quality": 1.0,
-        "final": 0.9092455622943976,
+        "final": 0.888363819022876,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
-        "penalty": 0.011428571428571429
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 4 searches, best position #6. README mentions kubernetes, prometheus.",
+        "penalty": 0.02
       },
-      "rank": 3
+      "rank": 7
+    },
+    {
+      "repo": {
+        "full_name": "opencost/opencost",
+        "html_url": "https://github.com/opencost/opencost",
+        "description": "Cost monitoring for Kubernetes workloads and cloud costs",
+        "stars": 6883,
+        "forks": 1013,
+        "open_issues": 611,
+        "language": "Go",
+        "topics": [
+          "aws",
+          "azure",
+          "cncf",
+          "cost",
+          "cost-optimization",
+          "finops",
+          "gcp",
+          "k8s",
+          "kubernetes",
+          "monitoring",
+          "opencost",
+          "prometheus"
+        ],
+        "license": "Apache-2.0",
+        "archived": false,
+        "fork": false,
+        "created_at": "2019-03-27T21:49:05Z",
+        "pushed_at": "2026-12-29T22:45:14Z",
+        "size_kb": 85048
+      },
+      "score": {
+        "relevance": 0.8116824161626758,
+        "popularity": 0.8167393628980598,
+        "freshness": 0.9982243728025086,
+        "quality": 1.0,
+        "final": 0.85950685738946,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 3 searches, best position #8. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.01846153846153846
+      },
+      "rank": 8
+    },
+    {
+      "repo": {
+        "full_name": "robusta-dev/krr",
+        "html_url": "https://github.com/robusta-dev/krr",
+        "description": "Prometheus-based Kubernetes Resource Recommendations",
+        "stars": 4819,
+        "forks": 302,
+        "open_issues": 49,
+        "language": "Python",
+        "topics": [
+          "cost-control",
+          "cost-saving",
+          "finops",
+          "kubectl",
+          "kubernetes",
+          "metrics",
+          "monitoring",
+          "prometheus",
+          "rightsizing",
+          "vpa"
+        ],
+        "license": "MIT",
+        "archived": false,
+        "fork": false,
+        "created_at": "2023-02-17T16:48:52Z",
+        "pushed_at": "2026-12-30T12:33:01Z",
+        "size_kb": 6317
+      },
+      "score": {
+        "relevance": 0.8023531395144022,
+        "popularity": 0.7837973485532148,
+        "freshness": 0.9993138516751157,
+        "quality": 1.0,
+        "final": 0.8479507741948316,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 4 searches, best position #4. README mentions kubernetes, prometheus.",
+        "penalty": 0.022857142857142857
+      },
+      "rank": 9
+    },
+    {
+      "repo": {
+        "full_name": "kubernetes-sigs/kubernetes-mixin",
+        "html_url": "https://github.com/kubernetes-sigs/kubernetes-mixin",
+        "description": " A set of Grafana dashboards and Prometheus alerts for Kubernetes.",
+        "stars": 2506,
+        "forks": 680,
+        "open_issues": 36,
+        "language": "Jsonnet",
+        "topics": [
+          "k8s-sig-instrumentation"
+        ],
+        "license": "Apache-2.0",
+        "archived": false,
+        "fork": false,
+        "created_at": "2018-04-24T11:29:37Z",
+        "pushed_at": "2026-12-29T10:52:18Z",
+        "size_kb": 7833
+      },
+      "score": {
+        "relevance": 0.8693921465008025,
+        "popularity": 0.723381517156404,
+        "freshness": 0.9972870046886564,
+        "quality": 1.0,
+        "final": 0.8724350347100207,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 3 searches, best position #6. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.048
+      },
+      "rank": 10
+    },
+    {
+      "repo": {
+        "full_name": "kuberhealthy/kuberhealthy",
+        "html_url": "https://github.com/kuberhealthy/kuberhealthy",
+        "description": "A Kubernetes operator for running synthetic checks as pods. Works great with Prometheus!",
+        "stars": 2283,
+        "forks": 299,
+        "open_issues": 11,
+        "language": "Go",
+        "topics": [
+          "cicd",
+          "continuous-delivery",
+          "continuous-integration",
+          "continuous-testing",
+          "health",
+          "kubernetes",
+          "monitoring",
+          "operator",
+          "synthetic"
+        ],
+        "license": "Apache-2.0",
+        "archived": false,
+        "fork": false,
+        "created_at": "2018-06-19T17:15:28Z",
+        "pushed_at": "2026-12-30T03:15:22Z",
+        "size_kb": 35729
+      },
+      "score": {
+        "relevance": 0.8167365257184,
+        "popularity": 0.7147715112269643,
+        "freshness": 0.9985797755021815,
+        "quality": 1.0,
+        "final": 0.8419463577158401,
+        "matched_terms": [
+          "kubernetes",
+          "prometheus",
+          "monitoring"
+        ],
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #8. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.021818181818181816
+      },
+      "rank": 11
     },
     {
       "repo": {
@@ -188,261 +559,20 @@
         "size_kb": 718
       },
       "score": {
-        "relevance": 0.8639112463754655,
+        "relevance": 0.7735757281559481,
         "popularity": 0.7628134842763669,
-        "freshness": 0.9919616509857555,
+        "freshness": 0.9914626046448504,
         "quality": 1.0,
-        "final": 0.8765081300096427,
+        "final": 0.8267487380377724,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 4 searches, best position #17. README mentions kubernetes, prometheus.",
         "penalty": 0.018181818181818184
       },
-      "rank": 4
-    },
-    {
-      "repo": {
-        "full_name": "OT-CONTAINER-KIT/redis-operator",
-        "html_url": "https://github.com/OT-CONTAINER-KIT/redis-operator",
-        "description": "A golang based redis operator that will make/oversee Redis standalone/cluster/replication/ sentinel mode setup on top of the Kubernetes.",
-        "stars": 1499,
-        "forks": 426,
-        "open_issues": 193,
-        "language": "Go",
-        "topics": [
-          "crd-controller",
-          "golang",
-          "hacktoberfest",
-          "hacktoberfest-accepted",
-          "helm",
-          "kubernetes",
-          "monitoring",
-          "openshift",
-          "operator",
-          "operator-framework",
-          "opstreesolutions",
-          "prometheus",
-          "redis",
-          "redis-cluster",
-          "redis-operator",
-          "redis-setup"
-        ],
-        "license": "Apache-2.0",
-        "archived": false,
-        "fork": false,
-        "created_at": "2020-03-31T14:59:32Z",
-        "pushed_at": "2026-12-29T23:53:49Z",
-        "size_kb": 82559
-      },
-      "score": {
-        "relevance": 0.8847573668594508,
-        "popularity": 0.6759109731059166,
-        "freshness": 0.9988170881798446,
-        "quality": 1.0,
-        "final": 0.871621309620858,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.02
-      },
-      "rank": 5
-    },
-    {
-      "repo": {
-        "full_name": "opencost/opencost",
-        "html_url": "https://github.com/opencost/opencost",
-        "description": "Cost monitoring for Kubernetes workloads and cloud costs",
-        "stars": 6883,
-        "forks": 1013,
-        "open_issues": 610,
-        "language": "Go",
-        "topics": [
-          "aws",
-          "azure",
-          "cncf",
-          "cost",
-          "cost-optimization",
-          "finops",
-          "gcp",
-          "k8s",
-          "kubernetes",
-          "monitoring",
-          "opencost",
-          "prometheus"
-        ],
-        "license": "Apache-2.0",
-        "archived": false,
-        "fork": false,
-        "created_at": "2019-03-27T21:49:05Z",
-        "pushed_at": "2026-12-29T22:45:14Z",
-        "size_kb": 85048
-      },
-      "score": {
-        "relevance": 0.7775191217371697,
-        "popularity": 0.8167393628980598,
-        "freshness": 0.998726822636033,
-        "quality": 1.0,
-        "final": 0.8407924129304603,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.01846153846153846
-      },
-      "rank": 6
-    },
-    {
-      "repo": {
-        "full_name": "VictoriaMetrics/VictoriaMetrics",
-        "html_url": "https://github.com/VictoriaMetrics/VictoriaMetrics",
-        "description": "VictoriaMetrics: fast, cost-effective monitoring solution and time series database",
-        "stars": 18450,
-        "forks": 1865,
-        "open_issues": 866,
-        "language": "Go",
-        "topics": [
-          "database",
-          "grafana",
-          "graphite",
-          "influxdb",
-          "kubernetes",
-          "metrics",
-          "monitoring",
-          "observability",
-          "opentelemetry",
-          "opentsdb",
-          "otlp",
-          "prometheus",
-          "promql",
-          "thanos",
-          "tsdb"
-        ],
-        "license": "Apache-2.0",
-        "archived": false,
-        "fork": false,
-        "created_at": "2018-09-30T09:58:01Z",
-        "pushed_at": "2026-12-29T19:21:12Z",
-        "size_kb": 403495
-      },
-      "score": {
-        "relevance": 0.737342893140744,
-        "popularity": 0.9078610885820994,
-        "freshness": 0.998458333615304,
-        "quality": 1.0,
-        "final": 0.8368795589861246,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.015
-      },
-      "rank": 7
-    },
-    {
-      "repo": {
-        "full_name": "prometheus-community/pyrra",
-        "html_url": "https://github.com/prometheus-community/pyrra",
-        "description": "Making SLOs with Prometheus manageable, accessible, and easy to use for everyone!",
-        "stars": 1587,
-        "forks": 161,
-        "open_issues": 88,
-        "language": "Go",
-        "topics": [
-          "docker",
-          "golang",
-          "kubernetes",
-          "metrics",
-          "monitoring",
-          "prometheus",
-          "slo",
-          "thanos",
-          "time-series"
-        ],
-        "license": "Apache-2.0",
-        "archived": false,
-        "fork": false,
-        "created_at": "2021-04-30T16:52:40Z",
-        "pushed_at": "2026-12-30T10:59:10Z",
-        "size_kb": 30123
-      },
-      "score": {
-        "relevance": 0.827609533789913,
-        "popularity": 0.6811800412732942,
-        "freshness": 0.9996932081962736,
-        "quality": 1.0,
-        "final": 0.841375233068552,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.024
-      },
-      "rank": 8
-    },
-    {
-      "repo": {
-        "full_name": "cloudprober/cloudprober",
-        "html_url": "https://github.com/cloudprober/cloudprober",
-        "description": "An active monitoring software to detect failures before your customers do.",
-        "stars": 726,
-        "forks": 139,
-        "open_issues": 41,
-        "language": "Go",
-        "topics": [
-          "availability-monitor",
-          "blackbox-monitoring",
-          "cloud",
-          "cloud-monitoring",
-          "devops",
-          "golang",
-          "google",
-          "grafana",
-          "kubernetes",
-          "monitoring",
-          "observability",
-          "prober",
-          "prometheus",
-          "reliability",
-          "slo",
-          "sre",
-          "stackdriver",
-          "synthetic-monitoring",
-          "uptime"
-        ],
-        "license": "Apache-2.0",
-        "archived": false,
-        "fork": false,
-        "created_at": "2021-10-28T18:41:39Z",
-        "pushed_at": "2026-12-30T09:46:27Z",
-        "size_kb": 46781
-      },
-      "score": {
-        "relevance": 0.8158209481804855,
-        "popularity": 0.608969437734248,
-        "freshness": 0.9995974189024919,
-        "quality": 1.0,
-        "final": 0.8204350218814904,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.017391304347826087
-      },
-      "rank": 9
+      "rank": 12
     },
     {
       "repo": {
@@ -471,240 +601,104 @@
         "size_kb": 23245
       },
       "score": {
-        "relevance": 0.7576252117042783,
+        "relevance": 0.7661528850545248,
         "popularity": 0.807913039262024,
-        "freshness": 0.9959340331495689,
+        "freshness": 0.9954329883415036,
         "quality": 1.0,
-        "final": 0.8276665792621932,
+        "final": 0.832281642883619,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
-        "penalty": 0.026666666666666665
-      },
-      "rank": 10
-    },
-    {
-      "repo": {
-        "full_name": "kuberhealthy/kuberhealthy",
-        "html_url": "https://github.com/kuberhealthy/kuberhealthy",
-        "description": "A Kubernetes operator for running synthetic checks as pods. Works great with Prometheus!",
-        "stars": 2283,
-        "forks": 299,
-        "open_issues": 11,
-        "language": "Go",
-        "topics": [
-          "cicd",
-          "continuous-delivery",
-          "continuous-integration",
-          "continuous-testing",
-          "health",
-          "kubernetes",
-          "monitoring",
-          "operator",
-          "synthetic"
-        ],
-        "license": "Apache-2.0",
-        "archived": false,
-        "fork": false,
-        "created_at": "2018-06-19T17:15:28Z",
-        "pushed_at": "2026-12-30T03:15:22Z",
-        "size_kb": 35729
-      },
-      "score": {
-        "relevance": 0.7484178452568129,
-        "popularity": 0.7147715112269643,
-        "freshness": 0.9990824042253745,
-        "quality": 1.0,
-        "final": 0.8044464777704461,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.021818181818181816
-      },
-      "rank": 11
-    },
-    {
-      "repo": {
-        "full_name": "opsre/WatchAlert",
-        "html_url": "https://github.com/opsre/WatchAlert",
-        "description": "\ud83d\ude80A lightweight cloud-native multi-data source monitoring and alerting engine \uff5c\u4e00\u6b3e\u8f7b\u91cf\u7ea7\u4e91\u539f\u751f\u591a\u6570\u636e\u6e90\u76d1\u63a7\u544a\u8b66\u5f15\u64ce\uff0c\u6765\u90fd\u6765\u4e86\u70b9\u4e2a Star :)",
-        "stars": 963,
-        "forks": 183,
-        "open_issues": 11,
-        "language": "Go",
-        "topics": [
-          "alertmanager",
-          "cloudwatch",
-          "elasticsearch",
-          "kubernetes",
-          "kubernetes-events-monitoring",
-          "loki",
-          "observability",
-          "opsre",
-          "prometheus",
-          "victoriametrics"
-        ],
-        "license": "AGPL-3.0",
-        "archived": false,
-        "fork": false,
-        "created_at": "2023-11-09T06:37:17Z",
-        "pushed_at": "2026-12-30T08:46:22Z",
-        "size_kb": 25224
-      },
-      "score": {
-        "relevance": 0.759082497440073,
-        "popularity": 0.6350480031256934,
-        "freshness": 0.9995182783592808,
-        "quality": 1.0,
-        "final": 0.7944327159710709,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
-        "penalty": 0.021333333333333333
-      },
-      "rank": 12
-    },
-    {
-      "repo": {
-        "full_name": "robusta-dev/krr",
-        "html_url": "https://github.com/robusta-dev/krr",
-        "description": "Prometheus-based Kubernetes Resource Recommendations",
-        "stars": 4819,
-        "forks": 302,
-        "open_issues": 49,
-        "language": "Python",
-        "topics": [
-          "cost-control",
-          "cost-saving",
-          "finops",
-          "kubectl",
-          "kubernetes",
-          "metrics",
-          "monitoring",
-          "prometheus",
-          "rightsizing",
-          "vpa"
-        ],
-        "license": "MIT",
-        "archived": false,
-        "fork": false,
-        "created_at": "2023-02-17T16:48:52Z",
-        "pushed_at": "2026-12-30T12:33:01Z",
-        "size_kb": 6317
-      },
-      "score": {
-        "relevance": 0.7071339379280434,
-        "popularity": 0.7837973485532148,
-        "freshness": 0.9998168498908405,
-        "quality": 1.0,
-        "final": 0.7956556630546929,
-        "matched_terms": [
-          "kubernetes",
-          "prometheus",
-          "monitoring"
-        ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
-        "penalty": 0.022857142857142857
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 3 searches, best position #9. README mentions kubernetes, prometheus.",
+        "penalty": 0.02666666666666667
       },
       "rank": 13
     },
     {
       "repo": {
-        "full_name": "sustainable-computing-io/kepler",
-        "html_url": "https://github.com/sustainable-computing-io/kepler",
-        "description": "CNCF Kepler measures the power/energy used by Kubernetes nodes, GPUs, and workloads (pods, containers, processes and VMs). Let's make every watt matter. \u26a1",
-        "stars": 1634,
-        "forks": 304,
-        "open_issues": 90,
-        "language": "Go",
+        "full_name": "milanm/DevOps-Roadmap",
+        "html_url": "https://github.com/milanm/DevOps-Roadmap",
+        "description": "DevOps Roadmap for 2026. with learning resources",
+        "stars": 21167,
+        "forks": 3595,
+        "open_issues": 12,
+        "language": null,
         "topics": [
-          "cloud-native-computing-foundation",
-          "cost-optimization",
-          "cpu-power",
-          "energy-consumption",
-          "energy-monitoring",
-          "gpu-power",
+          "aws",
+          "azure",
+          "computer-science",
+          "continous-delivery",
+          "continuous-integration",
+          "developer-roadmap",
+          "devops",
+          "devops-roadmap",
+          "docker",
+          "go",
+          "grafana",
+          "jira",
           "kubernetes",
-          "nvml",
-          "nvml-monitoring",
-          "power-meter",
+          "linux",
           "prometheus",
-          "prometheus-exporter",
-          "rapl",
-          "sustainability"
+          "python",
+          "roadmap",
+          "sre",
+          "study-plan"
         ],
         "license": "Apache-2.0",
         "archived": false,
         "fork": false,
-        "created_at": "2022-02-01T19:48:56Z",
-        "pushed_at": "2026-12-29T23:14:28Z",
-        "size_kb": 32045
+        "created_at": "2022-10-23T09:19:46Z",
+        "pushed_at": "2026-12-30T12:22:47Z",
+        "size_kb": 28257
       },
       "score": {
-        "relevance": 0.708969407467721,
-        "popularity": 0.6838757885282905,
-        "freshness": 0.9987652969152424,
+        "relevance": 0.6637292955681797,
+        "popularity": 0.9205574470727497,
+        "freshness": 0.9993003759180044,
         "quality": 1.0,
-        "final": 0.776523126350191,
+        "final": 0.7990576583647495,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
-        "penalty": 0.016842105263157894
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 3 searches, best position #4. README mentions monitoring.",
+        "penalty": 0.01696969696969697
       },
       "rank": 14
     },
     {
       "repo": {
-        "full_name": "kite-org/kite",
-        "html_url": "https://github.com/kite-org/kite",
-        "description": "\ud83e\ude81 A lightweight, modern Kubernetes dashboard. All your clusters. One workspace.",
-        "stars": 3278,
-        "forks": 315,
-        "open_issues": 71,
-        "language": "TypeScript",
-        "topics": [
-          "ai-agent",
-          "cloud-native",
-          "dashboard",
-          "helm-manager",
-          "kubernetes",
-          "kubernetes-addons",
-          "monitoring",
-          "multi-cluster",
-          "prometheus"
-        ],
-        "license": "Apache-2.0",
+        "full_name": "iam-veeramalla/observability-zero-to-hero",
+        "html_url": "https://github.com/iam-veeramalla/observability-zero-to-hero",
+        "description": "Repo for learning observability",
+        "stars": 3202,
+        "forks": 5011,
+        "open_issues": 57,
+        "language": "Go",
+        "topics": [],
+        "license": null,
         "archived": false,
         "fork": false,
-        "created_at": "2025-06-17T12:12:15Z",
-        "pushed_at": "2026-12-30T06:33:22Z",
-        "size_kb": 36484
+        "created_at": "2023-03-16T14:41:25Z",
+        "pushed_at": "2026-06-26T07:26:55Z",
+        "size_kb": 2009
       },
       "score": {
-        "relevance": 0.6683729163842069,
-        "popularity": 0.7481926708983473,
-        "freshness": 0.9993431157527577,
-        "quality": 1.0,
-        "final": 0.7671451055538969,
+        "relevance": 0.9573801892374361,
+        "popularity": 0.7460252897125341,
+        "freshness": 0.7005169055837768,
+        "quality": 0.6,
+        "final": 0.8408416978606632,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.024
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #3. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.06
       },
       "rank": 15
     },
@@ -745,187 +739,196 @@
         "size_kb": 45330
       },
       "score": {
-        "relevance": 0.6526573802677005,
+        "relevance": 0.7052926499285921,
         "popularity": 0.7542209228970966,
-        "freshness": 0.9995782972706805,
+        "freshness": 0.9990754190684784,
         "quality": 1.0,
-        "final": 0.7597424883172568,
+        "final": 0.7886164549004168,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, monitoring.",
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #18. README mentions kubernetes, monitoring.",
         "penalty": 0.017777777777777778
       },
       "rank": 16
     },
     {
       "repo": {
-        "full_name": "flanksource/canary-checker",
-        "html_url": "https://github.com/flanksource/canary-checker",
-        "description": "Kubernetes Native Health Check Platform",
-        "stars": 345,
-        "forks": 58,
-        "open_issues": 145,
-        "language": "Go",
+        "full_name": "prometheus-community/helm-charts",
+        "html_url": "https://github.com/prometheus-community/helm-charts",
+        "description": "Prometheus community Helm charts",
+        "stars": 6255,
+        "forks": 5428,
+        "open_issues": 129,
+        "language": "Mustache",
         "topics": [
-          "canary",
-          "continuous-testing",
-          "gitops",
+          "charts",
+          "helm",
+          "helm-charts",
           "kubernetes",
-          "kubernetes-operator",
-          "mission-control",
-          "monitoring",
-          "prometheus",
-          "prometheus-exporter",
-          "synthethic-testing"
+          "prometheus"
         ],
         "license": "Apache-2.0",
         "archived": false,
         "fork": false,
-        "created_at": "2019-12-11T18:40:30Z",
-        "pushed_at": "2026-12-30T10:24:54Z",
-        "size_kb": 14114
+        "created_at": "2020-08-08T19:39:42Z",
+        "pushed_at": "2026-12-30T13:51:48Z",
+        "size_kb": 35004
       },
       "score": {
-        "relevance": 0.7365721060465213,
-        "popularity": 0.5403463744411611,
-        "freshness": 0.9996480677476455,
+        "relevance": 0.6838869307255175,
+        "popularity": 0.8078982669188601,
+        "freshness": 0.999417603531942,
         "quality": 1.0,
-        "final": 0.7631311433759659,
+        "final": 0.787630105812598,
         "matched_terms": [
           "kubernetes",
-          "prometheus",
-          "monitoring"
+          "prometheus"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.022857142857142857
+        "why": "Matches kubernetes, prometheus. Appeared in 2 searches, best position #3. README mentions kubernetes, prometheus. No exact match for monitoring.",
+        "penalty": 0.02666666666666667
       },
       "rank": 17
     },
     {
       "repo": {
-        "full_name": "AmanPathak-DevOps/End-to-End-Kubernetes-Three-Tier-DevSecOps-Project",
-        "html_url": "https://github.com/AmanPathak-DevOps/End-to-End-Kubernetes-Three-Tier-DevSecOps-Project",
-        "description": "End-to-end DevOps project deploying a three-tier React, Node.js, and MongoDB application on AWS EKS. Features Terraform-based IaC, Jenkins CI/CD pipelines, ArgoCD GitOps, Helm, and monitoring with Prometheus and Grafana.",
-        "stars": 378,
-        "forks": 1414,
-        "open_issues": 13,
-        "language": "JavaScript",
+        "full_name": "kite-org/kite",
+        "html_url": "https://github.com/kite-org/kite",
+        "description": "\ud83e\ude81 A lightweight, modern Kubernetes dashboard. All your clusters. One workspace.",
+        "stars": 3278,
+        "forks": 315,
+        "open_issues": 71,
+        "language": "TypeScript",
         "topics": [
-          "aws",
-          "cloud",
-          "devops",
-          "docker",
-          "eks-cluster",
-          "jenkins",
+          "ai-agent",
+          "cloud-native",
+          "dashboard",
+          "helm-manager",
           "kubernetes",
-          "owasp",
-          "sonarqube"
+          "kubernetes-addons",
+          "monitoring",
+          "multi-cluster",
+          "prometheus"
         ],
         "license": "Apache-2.0",
         "archived": false,
         "fork": false,
-        "created_at": "2024-01-16T09:10:40Z",
-        "pushed_at": "2026-05-23T11:04:48Z",
-        "size_kb": 1378
+        "created_at": "2025-06-17T12:12:15Z",
+        "pushed_at": "2026-12-30T06:33:22Z",
+        "size_kb": 36484
       },
       "score": {
-        "relevance": 0.7952830114479486,
-        "popularity": 0.5487658872298278,
-        "freshness": 0.6572675680136814,
+        "relevance": 0.703901945050695,
+        "popularity": 0.7481926708983473,
+        "freshness": 0.9988403558681094,
         "quality": 1.0,
-        "final": 0.7457489689443895,
+        "final": 0.7866106573377681,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.02
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #21. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.026666666666666665
       },
       "rank": 18
     },
     {
       "repo": {
-        "full_name": "carlosedp/cluster-monitoring",
-        "html_url": "https://github.com/carlosedp/cluster-monitoring",
-        "description": "Cluster monitoring stack for clusters based on Prometheus Operator",
-        "stars": 749,
-        "forks": 196,
-        "open_issues": 4,
-        "language": "Jsonnet",
+        "full_name": "prometheus-community/pyrra",
+        "html_url": "https://github.com/prometheus-community/pyrra",
+        "description": "Making SLOs with Prometheus manageable, accessible, and easy to use for everyone!",
+        "stars": 1587,
+        "forks": 161,
+        "open_issues": 88,
+        "language": "Go",
         "topics": [
-          "grafana",
-          "hacktoberfest",
+          "docker",
+          "golang",
           "kubernetes",
+          "metrics",
           "monitoring",
           "prometheus",
-          "prometheus-operator"
+          "slo",
+          "thanos",
+          "time-series"
         ],
-        "license": "MIT",
+        "license": "Apache-2.0",
         "archived": false,
         "fork": false,
-        "created_at": "2018-03-02T00:04:19Z",
-        "pushed_at": "2025-08-22T22:59:09Z",
-        "size_kb": 964
+        "created_at": "2021-04-30T16:52:40Z",
+        "pushed_at": "2026-12-30T10:59:10Z",
+        "size_kb": 30123
       },
       "score": {
-        "relevance": 0.8908633639425947,
-        "popularity": 0.6118481170015214,
-        "freshness": 0.3911520064718226,
+        "relevance": 0.7282426475719962,
+        "popularity": 0.6811800412732942,
+        "freshness": 0.999190272183493,
         "quality": 1.0,
-        "final": 0.7710172745395047,
+        "final": 0.7866480052467808,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus, monitoring.",
-        "penalty": 0.05333333333333334
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #30. README mentions kubernetes, prometheus, monitoring.",
+        "penalty": 0.03333333333333333
       },
       "rank": 19
     },
     {
       "repo": {
-        "full_name": "enix/x509-certificate-exporter",
-        "html_url": "https://github.com/enix/x509-certificate-exporter",
-        "description": "A Prometheus exporter for X.509 certificates, built for Kubernetes first but equally happy as a standalone binary",
-        "stars": 977,
-        "forks": 115,
-        "open_issues": 14,
-        "language": "Go",
+        "full_name": "HolmesGPT/holmesgpt",
+        "html_url": "https://github.com/HolmesGPT/holmesgpt",
+        "description": "SRE Agent - CNCF Sandbox Project",
+        "stars": 4292,
+        "forks": 678,
+        "open_issues": 230,
+        "language": "Python",
         "topics": [
-          "alert",
-          "certificates",
-          "dashboard",
-          "expiration-monitoring",
-          "grafana-dashboard",
+          "aiops",
+          "chatbot",
+          "chatops",
+          "devops",
+          "devops-tools",
+          "incident",
+          "incident-management",
+          "incident-response",
+          "jira",
           "kubernetes",
-          "monitoring-tool",
-          "prometheus-exporter"
+          "llm",
+          "llm-agent",
+          "llm-framework",
+          "llms",
+          "monitoring",
+          "observability",
+          "prometheus",
+          "site-reliability-engineering",
+          "slack",
+          "sre"
         ],
-        "license": "MIT",
+        "license": "Apache-2.0",
         "archived": false,
         "fork": false,
-        "created_at": "2019-07-04T16:36:29Z",
-        "pushed_at": "2026-12-30T14:04:14Z",
-        "size_kb": 4165
+        "created_at": "2024-05-30T13:27:10Z",
+        "pushed_at": "2026-12-30T09:08:22Z",
+        "size_kb": 2906073
       },
       "score": {
-        "relevance": 0.6309776823802864,
-        "popularity": 0.63638059501378,
-        "freshness": 0.9999370369824758,
+        "relevance": 0.6557937635363366,
+        "popularity": 0.773095842316351,
+        "freshness": 0.9990443929987501,
         "quality": 1.0,
-        "final": 0.724304399859285,
+        "final": 0.7651623973580679,
         "matched_terms": [
           "kubernetes",
           "prometheus",
           "monitoring"
         ],
-        "why": "Matches kubernetes, prometheus, monitoring. README mentions kubernetes, prometheus.",
-        "penalty": 0.022857142857142857
+        "why": "Matches kubernetes, prometheus, monitoring. Appeared in 2 searches, best position #16. README mentions kubernetes, prometheus.",
+        "penalty": 0.014117647058823528
       },
       "rank": 20
     }

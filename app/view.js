@@ -248,7 +248,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
     }
     root.classList.toggle("dark", s.dark);
     root.innerHTML = `<header><nav><div class="brand">${icon("compass", 33)}RepoScout</div>
- ${["Discover", "Saved", "Compare"].map((name, i) => button(name, icon(["search", "save", "compare"][i]) + name + (i ? `<small>${i === 1 ? s.saved.length : s.chosen.length}</small>` : ""), s.page === name ? "selected" : "")).join("")}
+ <div class="navlinks">${["Discover", "Saved", "Compare"].map((name, i) => button(name, icon(["search", "save", "compare"][i]) + name + (i ? `<small>${i === 1 ? s.saved.length : s.chosen.length}</small>` : ""), s.page === name ? "selected" : "")).join("")}</div>
  ${button("help", icon("info") + "How it works", "help")}${button("theme", icon(s.dark ? "sun" : "moon", 20), "theme", s.dark ? "Switch to light mode" : "Switch to dark mode")}</nav></header>
  <div class="wrap">
  ${
@@ -266,12 +266,12 @@ export default function ({ parentElement, data, setTriggerValue }) {
    discover
      ? `<div class="hero">${s.dark ? scenery.replaceAll("#f4f1e5", "#1b3437").replaceAll("#fa874d", "#ffe2a2").replaceAll("#c7cbb5", "#536d78").replaceAll("#73938a", "#396164") : scenery}<div class="intro"><h1>Find the right repo<span>.</span></h1>
  <p>Describe what you’re building. Get ranked GitHub repositories and see why they fit.</p></div>
- <form><div class="bar">${icon("search", 23)}<input maxlength="300" aria-label="Describe your task" placeholder="What are you building?" value="${esc(s.text)}">
- ${button("filters", icon("filter") + " Filters" + (s.owner || s.language || s.stars !== 10 || s.days !== 730 ? " •" : ""), "filter")}
+ <form><div class="bar">${icon("search", 23)}<input maxlength="300" aria-label="Describe your task" placeholder="Search repositories or describe a task" value="${esc(s.text)}">
+ ${button("filters", icon("filter") + " Filters", "filter" + (s.owner.trim() ? " has-owner" : "") + (s.language || s.stars !== 10 || s.days !== 730 ? " applied" : ""))}
  <button class="go" ${s.busy ? "disabled" : ""}>${s.busy ? "Searching…" : "Scout repos " + icon("arrow", 19)}</button></div>
  ${
    s.filters
-     ? `<div class="filters"><label class="owner">GitHub user <input name="owner" aria-label="GitHub user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="@username" value="${esc(s.owner)}"></label><label>Language ${select("language", [["", "Any language"], "Python", "Go", "JavaScript", "TypeScript", "Rust", "Java", "Ruby", "C++", "C#", "PHP", "Swift", "Kotlin", "Shell", "HCL"], "Language")}</label>
+     ? `<div class="filters"><label class="owner">GitHub user (optional) <input name="owner" aria-label="GitHub user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="@username" value="${esc(s.owner)}"></label><label>Language ${select("language", [["", "Any language"], "Python", "Go", "JavaScript", "TypeScript", "Rust", "Java", "Ruby", "C++", "C#", "PHP", "Swift", "Kotlin", "Shell", "HCL"], "Language")}</label>
  <label>Minimum stars ${select("stars", [0, 10, 100, 1000, 5000], "Minimum stars")}</label>
  <label>Last push ${select(
    "days",
@@ -283,9 +283,10 @@ export default function ({ parentElement, data, setTriggerValue }) {
      [3650, "10 years"],
    ],
    "Last push",
- )}</label>${button("reset", "Reset")}<span class="hint">Enter a username alone to browse public repositories, or add a task to narrow the results. User searches include zero-star projects unless you choose a minimum.</span></div>`
+ )}</label>${button("reset", "Reset")}<span class="hint">Leave the username blank to search all public repositories. Enter a username alone to browse that account.</span></div>`
      : ""
  }
+ ${!s.filters && s.owner.trim() ? button("clearOwner", "@" + esc(s.owner.trim().replace(/^@/, "")) + icon("close", 15), "owner-tag", "Remove GitHub user filter") : ""}
  </form></div>
  <div class="examples">Try ${["Kubernetes monitoring", "FastAPI with PostgreSQL", "React dashboard"].map((v, i) => button("try:" + i, v)).join("")}</div>`
      : ""
@@ -408,6 +409,9 @@ export default function ({ parentElement, data, setTriggerValue }) {
   root.oninput = (e) => {
     if (e.target.name === "owner") {
       s.owner = e.target.value;
+      root
+        .querySelector('[data-act="filters"]')
+        .classList.toggle("has-owner", !!s.owner.trim());
       if (!s.starsExplicit) {
         s.stars = s.owner.trim() ? 0 : 10;
         root.querySelector('[data-field="stars"]').value = String(s.stars);
@@ -464,6 +468,10 @@ export default function ({ parentElement, data, setTriggerValue }) {
         "Build a FastAPI backend with PostgreSQL",
         "React analytics dashboard with charts",
       ][i];
+    if (key === "clearOwner") {
+      s.owner = "";
+      if (!s.starsExplicit) s.stars = 10;
+    }
     if (key === "reset")
       Object.assign(s, {
         owner: "",

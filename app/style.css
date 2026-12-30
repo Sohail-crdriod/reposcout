@@ -24,6 +24,7 @@ nav,
   margin: auto;
 }
 nav,
+.navlinks,
 .brand,
 button,
 .row,
@@ -42,6 +43,10 @@ h3 a {
 nav {
   height: 76px;
   gap: 28px;
+}
+.navlinks {
+  height: 100%;
+  gap: inherit;
 }
 .brand {
   font: bold 28px Georgia;
@@ -284,7 +289,7 @@ article {
   border-radius: 16px;
   padding: 24px 28px;
   display: grid;
-  grid-template-columns: 40px 1fr auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   gap: 16px;
   margin-bottom: 14px;
   transition: box-shadow 0.18s;
@@ -461,20 +466,20 @@ footer {
     padding-top: 13px;
   }
   .brand {
-    width: 65%;
     font-size: 24px;
   }
-  .help {
-    position: absolute;
-    top: 7px;
-    right: 4%;
-    height: 42px;
-    font-size: 13px;
-  }
-  nav button:not(.help) {
+  .navlinks {
+    order: 3;
+    flex-basis: 100%;
     height: 50px;
+    gap: 20px;
+  }
+  nav button {
     font-size: 13px;
     gap: 5px;
+  }
+  nav .help {
+    height: 40px;
   }
   .hero {
     padding: 25px 20px;
@@ -494,7 +499,7 @@ footer {
   }
   article {
     padding: 18px;
-    grid-template-columns: 27px 1fr;
+    grid-template-columns: 27px minmax(0, 1fr);
     gap: 10px;
   }
   .side {
@@ -523,8 +528,8 @@ footer {
   }
 }
 @media (max-width: 600px) {
-  .brand {
-    width: 100%;
+  .navlinks {
+    gap: 13px;
   }
   nav {
     gap: 0 13px;
@@ -671,8 +676,7 @@ footer {
 .dark .hero {
   background: #1b3437;
 }
-.dark
-  :is(.intro p, .body p, .note p, .rank, .score, h3 svg, input::placeholder) {
+.dark :is(.intro p, .body p, .note p, .rank, .score, h3 svg) {
   color: var(--muted);
 }
 .dark :is(button:hover, select:hover, .chips span, small) {
@@ -897,22 +901,8 @@ tbody tr:hover > *:not([colspan]) {
     padding: 13px;
   }
 }
-@media (max-width: 800px) {
-  nav .theme {
-    position: absolute;
-    right: 4%;
-    top: 10px;
-    height: 36px !important;
-    width: 36px;
-  }
-  nav .theme svg {
-    display: block;
-  }
-  nav .help {
-    right: calc(4% + 48px);
-  }
-}
 @media (max-width: 600px) {
+  nav .theme svg,
   nav .help svg {
     display: block;
   }
@@ -982,4 +972,124 @@ tbody tr:hover > *:not([colspan]) {
   font-size: 13px;
   color: var(--muted);
   flex-basis: 100%;
+}
+
+#scout {
+  overflow-wrap: anywhere;
+}
+.filter:is(.applied, .has-owner)::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--hot);
+  border-radius: 50%;
+}
+.owner-tag {
+  max-width: 100%;
+  margin-top: 12px;
+  white-space: normal;
+}
+.filters {
+  display: grid;
+  grid-template-columns:
+    minmax(170px, 1.4fr) minmax(145px, 1.1fr) repeat(2, minmax(112px, 1fr))
+    auto;
+  align-items: end;
+  gap: 14px;
+}
+.filters label,
+.filters .owner {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 14px;
+}
+.filters select,
+.owner input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+}
+.filters button {
+  height: 42px;
+}
+.filters .hint {
+  grid-column: 1/-1;
+}
+@media (max-width: 920px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters button {
+    justify-self: start;
+  }
+  .bar {
+    gap: 10px;
+  }
+  .bar input {
+    font-size: 15px;
+  }
+  .bar .go {
+    padding: 13px 15px;
+    gap: 8px;
+  }
+  .bar .filter {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .bar {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  .bar > svg {
+    display: none;
+  }
+  .bar input {
+    flex-basis: 100%;
+    padding: 8px;
+    font-size: 16px;
+  }
+  .bar .filter {
+    border: none;
+  }
+  .bar .go {
+    flex: 1;
+  }
+}
+@media (max-width: 490px) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px;
+  }
+  .bar .go {
+    padding: 11px 8px;
+  }
+  .bar .filter {
+    padding-inline: 5px;
+  }
+  .navlinks {
+    justify-content: space-between;
+    gap: 4px;
+  }
+}
+@media (max-width: 350px) {
+  .bar .go svg {
+    display: none;
+  }
+  .navlinks small {
+    padding: 1px 4px;
+  }
+  .navlinks button {
+    font-size: 12px;
+  }
+  .toolbar .export {
+    margin-left: auto;
+  }
+}
+.bar input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
