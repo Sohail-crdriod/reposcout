@@ -53,7 +53,6 @@ function landscape() {
   }
   return `<svg class="scene" aria-hidden="true" viewBox="0 0 700 260" preserveAspectRatio="xMaxYMax meet">
  <defs><path id="pine" d="M0-62L-6-40-3-42-10-29-6-31-14-15-8-18-17-3H-2V2H2V-3H16L9-17L14-15L5-32L10-29L3-42L6-40Z"/>
- <linearGradient id="fade"><stop stop-color="#edf6ff"/><stop offset=".45" stop-color="#edf6ff" stop-opacity="0"/></linearGradient>
  <filter id="grain"><feTurbulence baseFrequency=".5" numOctaves="3" stitchTiles="stitch"/></filter></defs>
  <circle cx="483" cy="114" r="78" fill="#fa874d"/>
  <path stroke="#edf6ff" stroke-width="4" d="M377 92h88m-44-9h-87m175 22h120m-89 7h80"/>
@@ -136,13 +135,20 @@ function landscape() {
  )}
  <g fill="#103830"><use href="#pine" transform="translate(649 210) scale(1.95)"/><use href="#pine" transform="translate(680 210) scale(2.7)"/></g>
  <path fill="none" stroke="#153b34" stroke-width="2" d="M326 65q8-3 14 4 3-8 11-9m-45 24q5-3 10 2 2-6 8-6m40-35q5-3 10 2 2-6 8-6"/>
- <rect width="700" height="260" filter="url(#grain)" opacity=".085"/><rect width="700" height="260" fill="url(#fade)"/>
+ <rect width="700" height="260" filter="url(#grain)" opacity=".085"/>
  </svg>`;
 }
 const scenery = landscape();
 export default function ({ parentElement, data, setTriggerValue }) {
   const root = parentElement.querySelector("#scout");
   if (!root || !data) return;
+  // Both palettes are native. Avoid a second recoloring pass in the app frame.
+  const doc = root.ownerDocument;
+  if (!doc.head.querySelector('meta[name="darkreader-lock"]')) {
+    const lock = doc.createElement("meta");
+    lock.name = "darkreader-lock";
+    doc.head.append(lock);
+  }
   const { report, example, error, weights } = data;
   const read = () => {
     try {

@@ -623,7 +623,11 @@ footer {
   }
 }
 .scene {
-  mask-image: linear-gradient(transparent, black 15%, black 72%, transparent);
+  /* Fade to the actual hero surface, including when browser colors change. */
+  mask-image:
+    linear-gradient(to right, transparent 5%, black 45%),
+    linear-gradient(transparent, black 15%, black 72%, transparent);
+  mask-composite: intersect;
 }
 @media (min-width: 1051px) {
   .scene {
