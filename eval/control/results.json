@@ -1,0 +1,196 @@
+[
+  {
+    "task": "Kubernetes monitoring with Prometheus",
+    "asof": "2026-12-31T18:08:16.791489+00:00",
+    "github": [
+      "linuxacademy/content-kubernetes-prometheus-env",
+      "kuberhealthy/kuberhealthy",
+      "shazforiot/Monitoring-Kubernetes-with-Prometheus-Grafana",
+      "linuxacademy/content-kubernetes-prometheus-app",
+      "AmanPathak-DevOps/End-to-End-Kubernetes-Three-Tier-DevSecOps-Project"
+    ],
+    "reposcout": [
+      "prometheus-operator/prometheus-operator",
+      "prometheus/prometheus",
+      "netdata/netdata",
+      "prometheus-operator/kube-prometheus",
+      "VictoriaMetrics/VictoriaMetrics"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.4
+  },
+  {
+    "task": "Build a FastAPI backend with PostgreSQL",
+    "asof": "2026-12-31T18:08:16.908130+00:00",
+    "github": [
+      "dhanababum/supermcp",
+      "ThomasSanna/M2-Academic-Core-SAE",
+      "Shanmukh-dev/FastAPI-Todo",
+      "s-u-g-u-m-a-r/FastAPI-PostgreSQL-Backend",
+      "tomaz-f/archwallet-backend"
+    ],
+    "reposcout": [
+      "fastapi/full-stack-fastapi-template",
+      "Aeternalis-Ingenium/FastAPI-Backend-Template",
+      "vstorm-co/full-stack-ai-agent-template",
+      "Azure-Samples/rag-postgres-openai-python",
+      "benavlabs/FastAPI-boilerplate"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.2
+  },
+  {
+    "task": "React analytics dashboard with charts",
+    "asof": "2026-12-31T18:08:17.000812+00:00",
+    "github": [
+      "KaterinaLupacheva/react-google-analytics-dashboard",
+      "chartbrew/chartbrew",
+      "reachvivek/Instagram-Analytics-with-Growth-Dashboard",
+      "behruz-eshquvatov/dashboard",
+      "aslyadneva/Instagram-Analytics-Dashboard"
+    ],
+    "reposcout": [
+      "TailAdmin/free-nextjs-admin-dashboard",
+      "TailAdmin/free-react-tailwind-admin-dashboard",
+      "apache/superset",
+      "ColorlibHQ/AdminLTE",
+      "perspective-dev/perspective"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.2
+  },
+  {
+    "task": "Provision an AWS EKS cluster using Terraform",
+    "asof": "2026-12-31T18:08:17.099884+00:00",
+    "github": [
+      "NotHarshhaa/eks-cluster-terraform",
+      "LukeMwila/amazon-eks-cluster",
+      "vishalchauhan91196/Terraform-EKS-cluster",
+      "akashveera/jenkins-k8s-terraform",
+      "lightninglife/Provisioning-AWS-Infrastructure-using-Terraform-Packer-Kubernetes-Ansible"
+    ],
+    "reposcout": [
+      "aws-ia/terraform-aws-eks-blueprints",
+      "terraform-aws-modules/terraform-aws-eks",
+      "stacksimplify/terraform-on-aws-eks",
+      "hashicorp-education/learn-terraform-provision-eks-cluster",
+      "cloudposse/terraform-aws-eks-cluster"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.4
+  },
+  {
+    "task": "Python distributed task queue with Redis",
+    "asof": "2026-12-31T18:08:17.184651+00:00",
+    "github": [
+      "Attumm/meesee",
+      "kamalesh404/TaskForge",
+      "17tayyy/ardiq",
+      "soloshun/distributed_task_queue",
+      "YashShevkar30/python-distributed-task-queue"
+    ],
+    "reposcout": [
+      "celery/celery",
+      "taskiq-python/taskiq",
+      "mher/flower",
+      "tastyware/streaq",
+      "rq/rq"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.4
+  },
+  {
+    "task": "Go HTTP router with middleware",
+    "asof": "2026-12-31T18:08:23.075248+00:00",
+    "github": [
+      "gorilla/mux",
+      "gin-gonic/gin",
+      "go-baa/baa",
+      "gogearbox/gearbox",
+      "naughtygopher/webgo"
+    ],
+    "reposcout": [
+      "go-chi/chi",
+      "gin-gonic/gin",
+      "labstack/echo",
+      "urfave/negroni",
+      "gookit/rux"
+    ],
+    "baseline_p5": 0.2,
+    "scout_p5": 0.6
+  },
+  {
+    "task": "Kubernetes GitOps continuous delivery",
+    "asof": "2026-12-31T18:08:23.181404+00:00",
+    "github": [
+      "fluxcd/flux2",
+      "GoogleCloudPlatform/gke-gitops-tutorial-cloudbuild",
+      "carvel-dev/kapp-controller",
+      "fluxcd/flux2-hub-spoke-example",
+      "infrahub-operator/vidra"
+    ],
+    "reposcout": [
+      "argoproj/argo-cd",
+      "fluxcd/flux2",
+      "spinnaker/spinnaker",
+      "carvel-dev/kapp-controller",
+      "werf/werf"
+    ],
+    "baseline_p5": 0.2,
+    "scout_p5": 0.4
+  },
+  {
+    "task": "Vector similarity search in Python",
+    "asof": "2026-12-31T18:08:23.259862+00:00",
+    "github": [
+      "mongodb-developer/MongoDB-vector-search-langchain",
+      "Govind-S-B/pdf-to-text-chroma-search",
+      "lablab-ai/Vector-Similarity-Search-with-Redis-Quickstart-Notebook",
+      "mohamedScikitLearn/Information-retrieval--Text-mining-",
+      "Tirthg995/vector-search-engine"
+    ],
+    "reposcout": [
+      "facebookresearch/faiss",
+      "qdrant/qdrant",
+      "VectifyAI/PageIndex",
+      "alibaba/zvec",
+      "neuml/txtai"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.2
+  },
+  {
+    "task": "Rust async web server",
+    "asof": "2026-12-31T18:08:30.099081+00:00",
+    "github": [
+      "BersisSe/feather",
+      "ibraheemdev/astra",
+      "dj-bolt/django-bolt",
+      "pitasi/rscx",
+      "ohkami-rs/ohkami"
+    ],
+    "reposcout": [
+      "actix/actix-web",
+      "DioxusLabs/dioxus",
+      "salvo-rs/salvo",
+      "async-graphql/async-graphql",
+      "sparckles/Robyn"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.2
+  },
+  {
+    "task": "Collect container logs and forward to Elasticsearch",
+    "asof": "2026-12-31T18:08:30.192062+00:00",
+    "github": [],
+    "reposcout": [
+      "kube-logging/logging-operator",
+      "tubearchivist/tubearchivist",
+      "elastic/mcp-server-elasticsearch",
+      "openobserve/openobserve",
+      "arkime/arkime"
+    ],
+    "baseline_p5": 0.0,
+    "scout_p5": 0.0
+  }
+]

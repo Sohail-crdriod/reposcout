@@ -73,50 +73,74 @@ The system uses lexical matching. It can miss unfamiliar synonyms, rank incident
 
 The [workloads](eval/workloads.yaml) contain ten developer tasks. The harness compares GitHub best match for each verbatim task with the end-to-end system. Precision@5 is the number of distinct matching repository names in the first five results divided by five.
 
-### Before and after · December 30, 2026 UTC
+### Full benchmark · December 31, 2026 UTC
 
-These saved results predate the empty-repository check and related phrase changes.
+**RepoScout matched 14 of 50 top-five slots (28%), down from 15 of 50 (30%) in the previous run.** Nine tasks tied and one declined. GitHub best match returned two labeled hits (4%). The original RepoScout run scored 22%.
 
-Mean precision@5 increased from **22% to 30%** on these ten development tasks. Five improved, four tied and one declined. GitHub best match scored 4% for the verbatim descriptions.
+The first two columns show the December 30 runs. **Control** reruns the previous ranking code on December 31. **Latest** uses the new related phrases and empty-repository check. Both December 31 runs use the same GitHub baseline lists.
 
-| Task | GitHub | Previous | Updated |
-|---|---:|---:|---:|
-| Kubernetes monitoring with Prometheus | 0.00 | 0.60 | 0.40 |
-| Build a FastAPI backend with PostgreSQL | 0.00 | 0.00 | 0.20 |
-| React analytics dashboard with charts | 0.00 | 0.20 | 0.20 |
-| Provision an AWS EKS cluster using Terraform | 0.00 | 0.20 | 0.40 |
-| Python distributed task queue with Redis | 0.00 | 0.20 | 0.40 |
-| Go HTTP router with middleware | 0.20 | 0.40 | 0.60 |
-| Kubernetes GitOps continuous delivery | 0.20 | 0.40 | 0.40 |
-| Vector similarity search in Python | 0.00 | 0.00 | 0.20 |
-| Rust async web server | 0.00 | 0.20 | 0.20 |
-| Collect container logs and forward to Elasticsearch | 0.00 | 0.00 | 0.00 |
-| **Mean** | **0.04** | **0.22** | **0.30** |
+| Task | Initial | Previous | Control | Latest | GitHub (latest) |
+|---|---:|---:|---:|---:|---:|
+| Kubernetes monitoring with Prometheus | 60% | 40% | 40% | 40% | 0% |
+| Build a FastAPI backend with PostgreSQL | 0% | 20% | 20% | 20% | 0% |
+| React analytics dashboard with charts | 20% | 20% | 20% | 20% | 0% |
+| Provision an AWS EKS cluster using Terraform | 20% | 40% | 40% | 40% | 0% |
+| Python distributed task queue with Redis | 20% | 40% | 40% | 20% | 0% |
+| Go HTTP router with middleware | 40% | 60% | 60% | 60% | 20% |
+| Kubernetes GitOps continuous delivery | 40% | 40% | 40% | 40% | 20% |
+| Vector similarity search in Python | 0% | 20% | 20% | 20% | 0% |
+| Rust async web server | 20% | 20% | 20% | 20% | 0% |
+| Collect container logs and forward to Elasticsearch | 0% | 0% | 0% | 0% | 0% |
+| **Mean** | **22%** | **30%** | **30%** | **28%** | **4%** |
 
-| Stage across ten tasks | Previous | Updated |
-|---|---:|---:|
-| Eligible candidates, counted separately per task | 1,488 | 1,920 |
-| Labeled projects in eligible pools | 24/40 | 33/40 |
-| Labeled projects shortlisted for README review | 18/40 | 30/40 |
-| Labeled projects in top five | 11/50 slots | 15/50 slots |
-| Repository search queries, excluding baseline | 44 | 60 |
-| README slots | 300 | 300 |
+| Across ten tasks | Initial | Previous | Control | Latest |
+|---|---:|---:|---:|---:|
+| Eligible candidates, counted per task | 1,488 | 1,920 | 1,915 | 1,933 |
+| Labeled projects in candidate pools | 24/40 | 33/40 | 33/40 | 33/40 |
+| Labeled projects shortlisted | 18/40 | 30/40 | 30/40 | 30/40 |
+| Labeled projects in top five | 11/50 | 15/50 | 15/50 | 14/50 |
+| Repository searches excluding baseline | 44 | 60 | 60 | 60 |
+| README slots | 300 | 300 | 300 | 300 |
 
-[Previous rankings](eval/before/results.json) · [Updated rankings](eval/results.json) · [Previous audit](eval/before/retrieval-audit.json) · [Updated audit and generated queries](eval/retrieval-audit.json)
+**Where the result changed.** For Python distributed task queues with Redis, all four reference projects reached the shortlist in both December 31 runs. The last two searches changed from task queue and its GitHub topic to “background jobs” and “job queue”. The first four recommendations held their positions. At fifth, `rmax/scrapy-redis` replaced `rq/rq`. A replay of the cached results placed `rq/rq` seventh. The loss occurred after shortlisting. Vector similarity search also used new phrases, but only the order of its top five changed.
 
-**What changed.** The initial expansion alone improved retrieval but left precision@5 at 22%. The final version uses more targeted metadata and topic queries, allows relevant templates for build tasks, and carries the best query position into final relevance. The gain is for the combined changes. The Kubernetes monitoring task dropped from three labeled hits to two. Container logging still returned no top-five reference hit, although one reference reached the shortlist.
+**How to interpret this.** The latest search found 18 more eligible candidates than the control without increasing labeled coverage. All 300 shortlisted entries in each December 31 run had indexed README text, so this benchmark did not exercise the empty-repository rule. A [separate regression test](tests/test_pipeline.py) covers empty and tiny repositories. The ten tasks guided development, the first task was labeled after the pilot, and each task has only three to five reference projects. A useful unlisted repository counts as a miss. These numbers describe this development set only.
 
-**Method and limitations.** The original run used commit `65137e9`. The updated run reused cached responses for identical queries and READMEs, fetching new variants and missing documents from GitHub. Both runs used identical baseline lists, tasks and labels. The expanded search costs up to six queries instead of five per task. All ten updated shortlists had 30 indexed READMEs. This measures accuracy on a development set used to refine the system. It does not estimate performance on unseen tasks. The lists contain only three to five examples per task, so useful unlisted projects count as misses. The first task was labeled after viewing the pilot. Excluding it, labeled hits rose from 8/45 to 13/45, versus 2/45 for GitHub.
+### Saved evidence
+
+| Run | Ranking code | Rankings | Retrieval audit |
+|---|---|---|---|
+| Initial | `65137e9` | [Top five](eval/before/results.json) | [Stages](eval/before/retrieval-audit.json) |
+| Previous | `59c02c4` | [Top five](eval/previous/results.json) | [Queries and stages](eval/previous/retrieval-audit.json) |
+| Control | `2ed7c07` | [Top five](eval/control/results.json) | [Queries and stages](eval/control/retrieval-audit.json) |
+| Latest | `bb45a8f` | [Top five](eval/results.json) | [Queries and stages](eval/retrieval-audit.json) |
+
+The latest run started with an empty SQLite cache and made **365 GitHub API calls**, including ten baseline searches. The control reused identical requests from that cache and made 16 additional calls for missing searches and documents. These network totals reflect different cache conditions. Both requested 60 RepoScout searches and 300 README slots. The evaluator rejects warnings and incomplete results.
 
 ### Reproduce the comparison
 
+Run from the repository root after installing the package. The first command is offline. The other commands query GitHub and write to a separate output directory to preserve the published comparison.
+
 ```bash
-python eval/compare.py           # verify saved rankings offline
-python eval/run_eval.py --limit 1 # write a sample to eval/sample.json
-python eval/run_eval.py           # refresh results.json and retrieval-audit.json
+python eval/compare.py
+python eval/run_eval.py --limit 1 --output-dir /tmp/reposcout-sample
+python eval/run_eval.py --output-dir /tmp/reposcout-run
 ```
 
-Run from the repository root. The full live command overwrites the current results and audit, leaving the previous run in `eval/before/`. Budget up to 300 README fetches and 70 searches including GitHub baselines on a cold run. Use public-read authentication. The evaluator rejects incomplete reports. Results may change as GitHub and repository activity change.
+For a fresh comparison with the previous code, use the same interpreter, tasks, output script and working directory for both runs. Start with a clean cache in a temporary directory. Set `GITHUB_TOKEN` in the environment for public read access.
+
+```bash
+root="$PWD"
+work=$(mktemp -d)
+git archive 2ed7c07 src | tar -x -C "$work"
+(
+  cd "$work"
+  PYTHONPATH="$root/src" python "$root/eval/run_eval.py" --output-dir latest
+  PYTHONPATH="$work/src" python "$root/eval/run_eval.py" --output-dir control
+)
+```
+
+GitHub activity, search ordering and the rolling last-push cutoff can change future results. Without `--output-dir`, a full run overwrites the latest rankings and audit in `eval/`. Keep the archived runs intact.
 
 ## Tests and deployment
 

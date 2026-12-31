@@ -1,7 +1,7 @@
 [
   {
     "task": "Kubernetes monitoring with Prometheus",
-    "asof": "2026-12-30T21:11:47.487445+00:00",
+    "asof": "2026-12-31T18:03:34.613601+00:00",
     "github": [
       "linuxacademy/content-kubernetes-prometheus-env",
       "kuberhealthy/kuberhealthy",
@@ -21,7 +21,7 @@
   },
   {
     "task": "Build a FastAPI backend with PostgreSQL",
-    "asof": "2026-12-30T21:11:48.537252+00:00",
+    "asof": "2026-12-31T18:04:02.975773+00:00",
     "github": [
       "dhanababum/supermcp",
       "ThomasSanna/M2-Academic-Core-SAE",
@@ -41,7 +41,7 @@
   },
   {
     "task": "React analytics dashboard with charts",
-    "asof": "2026-12-30T21:11:52.345634+00:00",
+    "asof": "2026-12-31T18:04:31.240248+00:00",
     "github": [
       "KaterinaLupacheva/react-google-analytics-dashboard",
       "chartbrew/chartbrew",
@@ -61,7 +61,7 @@
   },
   {
     "task": "Provision an AWS EKS cluster using Terraform",
-    "asof": "2026-12-30T21:11:53.256911+00:00",
+    "asof": "2026-12-31T18:04:59.859387+00:00",
     "github": [
       "NotHarshhaa/eks-cluster-terraform",
       "LukeMwila/amazon-eks-cluster",
@@ -81,7 +81,7 @@
   },
   {
     "task": "Python distributed task queue with Redis",
-    "asof": "2026-12-30T21:11:55.565847+00:00",
+    "asof": "2026-12-31T18:05:28.090157+00:00",
     "github": [
       "Attumm/meesee",
       "kamalesh404/TaskForge",
@@ -94,14 +94,14 @@
       "taskiq-python/taskiq",
       "mher/flower",
       "tastyware/streaq",
-      "rq/rq"
+      "rmax/scrapy-redis"
     ],
     "baseline_p5": 0.0,
-    "scout_p5": 0.4
+    "scout_p5": 0.2
   },
   {
     "task": "Go HTTP router with middleware",
-    "asof": "2026-12-30T21:11:56.743888+00:00",
+    "asof": "2026-12-31T18:05:54.603323+00:00",
     "github": [
       "gorilla/mux",
       "gin-gonic/gin",
@@ -121,7 +121,7 @@
   },
   {
     "task": "Kubernetes GitOps continuous delivery",
-    "asof": "2026-12-30T21:11:59.297792+00:00",
+    "asof": "2026-12-31T18:06:20.901127+00:00",
     "github": [
       "fluxcd/flux2",
       "GoogleCloudPlatform/gke-gitops-tutorial-cloudbuild",
@@ -141,7 +141,7 @@
   },
   {
     "task": "Vector similarity search in Python",
-    "asof": "2026-12-30T21:11:59.369551+00:00",
+    "asof": "2026-12-31T18:06:47.371717+00:00",
     "github": [
       "mongodb-developer/MongoDB-vector-search-langchain",
       "Govind-S-B/pdf-to-text-chroma-search",
@@ -150,10 +150,10 @@
       "Tirthg995/vector-search-engine"
     ],
     "reposcout": [
-      "facebookresearch/faiss",
       "qdrant/qdrant",
-      "VectifyAI/PageIndex",
+      "facebookresearch/faiss",
       "alibaba/zvec",
+      "VectifyAI/PageIndex",
       "neuml/txtai"
     ],
     "baseline_p5": 0.0,
@@ -161,7 +161,7 @@
   },
   {
     "task": "Rust async web server",
-    "asof": "2026-12-30T21:12:02.423904+00:00",
+    "asof": "2026-12-31T18:07:14.231181+00:00",
     "github": [
       "BersisSe/feather",
       "ibraheemdev/astra",
@@ -181,14 +181,14 @@
   },
   {
     "task": "Collect container logs and forward to Elasticsearch",
-    "asof": "2026-12-30T21:12:04.156118+00:00",
+    "asof": "2026-12-31T18:07:40.248298+00:00",
     "github": [],
     "reposcout": [
       "kube-logging/logging-operator",
       "tubearchivist/tubearchivist",
       "elastic/mcp-server-elasticsearch",
-      "arkime/arkime",
-      "openobserve/openobserve"
+      "openobserve/openobserve",
+      "arkime/arkime"
     ],
     "baseline_p5": 0.0,
     "scout_p5": 0.0

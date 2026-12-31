@@ -23,7 +23,12 @@ def precision(names: list[str], labels: list[str]) -> float:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=10, choices=range(1, 11))
-    limit = parser.parse_args().limit
+    parser.add_argument(
+        "--output-dir", type=Path, default=HERE, help="Directory for rankings and audit"
+    )
+    args = parser.parse_args()
+    limit, output = args.limit, args.output_dir
+    output.mkdir(parents=True, exist_ok=True)
     client = GitHub(token(), cache_path="reposcout.sqlite", retries=0)
     rows = []
     audits = []
@@ -31,6 +36,7 @@ def main():
         for case in yaml.safe_load((HERE / "workloads.yaml").read_text())[:limit]:
             task, labels = case["task"], case["relevant"]
             before = client.incomplete
+            start_calls = client.calls
             baseline = [
                 r["full_name"] for r in client.search(task, 5) if not r.get("private")
             ]
@@ -63,6 +69,7 @@ def main():
                     ),
                     shortlisted=len(stages["shortlist"]),
                     indexed=report["indexed"],
+                    api_calls_including_baseline=client.calls - start_calls,
                     github_hits=round(rows[-1]["baseline_p5"] * 5),
                     reposcout_hits=round(rows[-1]["scout_p5"] * 5),
                     queries=report["queries"],
@@ -72,8 +79,10 @@ def main():
     finally:
         client.close()
     if limit == 10:
-        (HERE / "retrieval-audit.json").write_text(json.dumps(audits, indent=2) + "\n")
-    path = HERE / ("results.json" if limit == 10 else "sample.json")
+        (output / "retrieval-audit.json").write_text(
+            json.dumps(audits, indent=2) + "\n"
+        )
+    path = output / ("results.json" if limit == 10 else "sample.json")
     path.write_text(json.dumps(rows, indent=2) + "\n")
     print("| Task | GitHub P@5 | RepoScout P@5 |\n|---|---:|---:|")
     for r in rows:

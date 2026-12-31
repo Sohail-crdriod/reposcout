@@ -11,10 +11,11 @@ def test_precision():
 def test_saved_evaluation_evidence():
     import yaml
 
-    from eval.compare import HERE, load_run
+    from eval.compare import HERE, RUNS, load_run, main
 
     cases = yaml.safe_load((HERE / "workloads.yaml").read_text())
-    for directory in (HERE, HERE / "before"):
+    main()
+    for directory in RUNS.values():
         run = load_run(directory, cases)
         assert len(run["scores"]) == len(cases)
         counts = run["totals"]

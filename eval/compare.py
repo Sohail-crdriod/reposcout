@@ -1,4 +1,4 @@
-"""Recompute the before/after comparison from saved rankings and labels, offline."""
+"""Check the saved rankings against the labels and compare all runs offline."""
 
 import json
 from pathlib import Path
@@ -46,21 +46,35 @@ def load_run(folder: Path, cases: list[dict]) -> dict:
     return dict(scores=scores, totals=stats)
 
 
+RUNS = {
+    "Initial": HERE / "before",
+    "Previous": HERE / "previous",
+    "Control": HERE / "control",
+    "Latest": HERE,
+}
+
+
 def main():
     cases = yaml.safe_load((HERE / "workloads.yaml").read_text())
-    old = load_run(HERE / "before", cases)
-    new = load_run(HERE, cases)
-    print("| Task | GitHub | Previous | Updated |")
-    print("|---|---:|---:|---:|")
-    for task, r in new["scores"].items():
-        prev = old["scores"][task]
-        if prev["github"] != r["github"]:
-            print(f"GitHub results changed for {task}.")
-        print(
-            f"| {task} | {r['baseline_p5']:.2f} | {prev['scout_p5']:.2f} | {r['scout_p5']:.2f} |"
-        )
-    print("Previous", old["totals"])
-    print("Updated", new["totals"])
+    runs = {name: load_run(path, cases) for name, path in RUNS.items()}
+    print("| Task | Initial | Previous | Control | Latest | GitHub (latest) |")
+    print("|---|---:|---:|---:|---:|---:|")
+    for case in cases:
+        task = case["task"]
+        rows = [run["scores"][task] for run in runs.values()]
+        if (
+            runs["Control"]["scores"][task]["github"]
+            != runs["Latest"]["scores"][task]["github"]
+        ):
+            raise ValueError(f"Different control and latest baselines for {task}")
+        values = [r["scout_p5"] for r in rows] + [rows[-1]["baseline_p5"]]
+        print(f"| {task} | " + " | ".join(f"{v:.0%}" for v in values) + " |")
+    slots = 5 * len(cases)
+    means = [run["totals"]["hits"] / slots for run in runs.values()]
+    means.append(runs["Latest"]["totals"]["github"] / slots)
+    print("| **Mean** | " + " | ".join(f"**{m:.0%}**" for m in means) + " |")
+    for name, run in runs.items():
+        print(name, run["totals"])
 
 
 if __name__ == "__main__":
