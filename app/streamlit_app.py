@@ -9,7 +9,9 @@ from reposcout.pipeline import search
 
 ROOT = Path(__file__).parent
 st.set_page_config(
-    page_title="RepoScout · Discover GitHub repositories", layout="wide", page_icon="🔭"
+    page_title="RepoScout · Discover GitHub repositories",
+    layout="wide",
+    page_icon=str(ROOT / "compass.png"),
 )
 st.html(
     "<style>header[data-testid=stHeader]{display:none}.stMainBlockContainer{padding:0!important;max-width:none!important}.stApp{background:#ffffff}</style>"
