@@ -18,6 +18,19 @@ STOP = set(
 )
 LANGS = "python java go javascript typescript ruby rust php kotlin swift".split()
 INTENTS = yaml.safe_load((DATA / "intent_terms.yaml").read_text())
+PHRASES = yaml.safe_load((DATA / "related_phrases.yaml").read_text())
+
+
+def contains_phrase(text: str, phrase: str) -> bool:
+    return " " + " ".join(tokens(phrase)) + " " in text
+
+
+def related_phrases(words: list[str]) -> list[str]:
+    text = " " + " ".join(words) + " "
+    for group in PHRASES:
+        if any(contains_phrase(text, phrase) for phrase in group):
+            return [phrase for phrase in group if not contains_phrase(text, phrase)]
+    return []
 
 
 def intent_phrase(text: str) -> tuple[str, str]:
@@ -127,4 +140,10 @@ def queries(
             add(keys[:1], " in:name,description", "stars")
     if len(out) < 6 and hint:
         add(keys[:1] + keys[2:3], " in:readme")
+    # Reuse the last slots instead of increasing the GitHub search budget.
+    related = related_phrases(words)
+    if related:
+        out = out[:4]
+        for alternative in related[:2]:
+            add([f'"{alternative}"'], " in:name,description,readme" + scope, "stars")
     return out[:6]

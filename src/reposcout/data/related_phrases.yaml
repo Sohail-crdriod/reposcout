@@ -1,0 +1,13 @@
+# Curated search vocabulary. Related phrases are weaker evidence than literal hits.
+- [background jobs, job queue, task runner, task queue, background tasks]
+- [uptime monitoring, uptime monitor, status page, health checks]
+- [log forwarding, log shipping, log collector, log aggregation]
+- [vector search, similarity search, nearest neighbor, vector database]
+- [speech recognition, speech to text, audio transcription]
+- [feature flags, feature toggles]
+- [passwordless login, passwordless authentication, magic links]
+- [rate limiting, rate limiter, request throttling]
+- [dependency injection, inversion of control]
+- [secret management, secrets manager, secrets management]
+- [website scraping, web scraping, web crawler]
+- [continuous integration, ci pipeline, build automation]

@@ -49,7 +49,16 @@ class GitHub:
         if self.cache:
             self.cache.db.close()
 
-    def get(self, url: str, raw: bool = False) -> httpx.Response:
+    def is_empty(self, name: str) -> bool:
+        """GitHub rounds small repos down to 0 KB. Confirm before zeroing."""
+        response = self.get(f"{BASE}/repos/{name}/commits?per_page=1", commits=True)
+        if response.status_code == 409:
+            return True
+        return response.json() == []
+
+    def get(
+        self, url: str, raw: bool = False, *, commits: bool = False
+    ) -> httpx.Response:
         global _last_search
         if not url.startswith(BASE + "/"):
             raise GitHubAPIError("Unexpected pagination host")
@@ -58,8 +67,9 @@ class GitHub:
             if raw
             else "application/vnd.github+json"
         }
+        core = raw or commits
         key = "GET " + url + " " + headers["Accept"]
-        row = self.cache.get(key) if self.cache else None
+        row = self.cache.get(key) if self.cache and not commits else None
         if row:
             etag, body, stamp, link = row
             cached = httpx.Response(
@@ -69,11 +79,11 @@ class GitHub:
                 return cached
             if etag:
                 headers["If-None-Match"] = etag
-        if raw and self.readme_reset > time.time():
+        if core and self.readme_reset > time.time():
             raise RateLimitExceeded(self.readme_reset)
         for attempt in range(self.retries + 1):
             with _lock:
-                if not raw:
+                if not core:
                     time.sleep(max(0, self.interval + _last_search - time.monotonic()))
                     _last_search = time.monotonic()
                 try:
@@ -96,11 +106,17 @@ class GitHub:
                     wait = max(1, int(h["x-ratelimit-reset"]) - time.time())
                 if attempt == self.retries:
                     reset = time.time() + wait
-                    if raw:
+                    if core:
                         self.readme_reset = reset
                     raise RateLimitExceeded(reset)
                 time.sleep(wait)
                 continue
+            if (
+                commits
+                and code == 409
+                and "repository is empty" in response.text.lower()
+            ):
+                return response
             if raw and code == 404:
                 return response
             if code == 304 and row:
@@ -109,7 +125,7 @@ class GitHub:
                 raise GitHubAPIError(
                     f"GitHub returned HTTP {code}. Try a simpler search or retry later."
                 )
-            if self.cache:
+            if self.cache and not commits:
                 self.cache.put(key, response)
             return response
 

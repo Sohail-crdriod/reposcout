@@ -72,9 +72,25 @@ def run(
         audit.update(
             pool=list(pool), shortlist=[r.full_name.lower() for r in shortlist]
         )
+    verified = []
+    for repo in shortlist:
+        if repo.size_kb == 0:
+            try:
+                repo.empty = client.is_empty(repo.full_name)
+            except AuthError:
+                raise
+            except GitHubAPIError as exc:
+                warnings.append(
+                    f"Skipped {repo.full_name}. Could not verify commits. {exc}"
+                )
+                continue
+        verified.append(repo)
+    shortlist = verified
     skipped = 0
     reset = None
     for repo in shortlist:
+        if repo.empty:
+            continue
         try:
             repo.readme_excerpt = readme(client, repo.full_name)
         except RateLimitExceeded as exc:

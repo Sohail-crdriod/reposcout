@@ -36,3 +36,25 @@ def test_shortlist_reserves_space_for_high_ranking_sparse_metadata():
     assert prescore(base, words, now, [1, 2]) > prescore(base, words, now, [1])
     selected = select_candidates(pool, positions, words, now, 5)
     assert len(selected) == 5 and sparse in selected
+
+
+def test_related_phrase_without_any_literal_match():
+    from reposcout.query_builder import queries, terms
+
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    variants = queries("background jobs", language="Python", owner="demo")
+    assert len(variants) <= 6
+    assert any('"task runner"' in q.q for q in variants)
+    assert all("language:Python" in q.q and "user:demo" in q.q for q in variants)
+    tiny = Repo(
+        full_name="demo/clock",
+        html_url="",
+        stars=2,
+        pushed_at=now,
+        readme_excerpt="A lightweight task runner",
+    )
+    unrelated = tiny.model_copy(update={"readme_excerpt": "A marathon runner"})
+    (hit,) = rank([tiny, unrelated], terms("background jobs"), now)
+    assert hit.score.matched_terms == ["task runner"]
+    assert "README mentions task runner" in hit.score.why
+    assert "No exact match" in hit.score.why

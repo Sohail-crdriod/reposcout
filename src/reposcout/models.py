@@ -17,7 +17,8 @@ class Repo(BaseModel):
     fork: bool = False
     created_at: datetime | None = None
     pushed_at: datetime
-    size_kb: int = 0
+    size_kb: int | None = None
+    empty: bool = False
     readme_excerpt: str = Field(default="", exclude=True)
 
     @classmethod
@@ -43,7 +44,7 @@ class Repo(BaseModel):
             stars=r["stargazers_count"],
             forks=r.get("forks_count", 0),
             open_issues=r.get("open_issues_count", 0),
-            size_kb=r.get("size", 0),
+            size_kb=r.get("size"),
         )
 
 

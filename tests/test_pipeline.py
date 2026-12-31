@@ -173,3 +173,42 @@ def test_task_search_without_owner_and_scaffolding(monkeypatch):
     report = run("Build a FastAPI service", c, audit=trace)
     assert trace["pool"] == trace["shortlist"] == ["demo/fastapi"]
     assert f"{len(report['queries'])} searches" in report["items"][0]["score"]["why"]
+
+
+def test_zero_kb_is_verified_before_scoring(monkeypatch):
+    monkeypatch.setattr("reposcout.github_client.time.sleep", lambda _: None)
+    rows = [
+        dict(
+            full_name=f"team/{name}",
+            html_url="",
+            stargazers_count=100,
+            description="cloud monitoring",
+            pushed_at="2026-12-23T00:00:00Z",
+            size=0,
+        )
+        for name in ["empty", "tiny", "unknown"]
+    ]
+
+    def reply(request):
+        if request.url.path.startswith("/search/"):
+            return httpx.Response(200, json={"items": rows})
+        if request.url.path.endswith("/commits"):
+            assert request.url.params["per_page"] == "1"
+            if "empty" in request.url.path:
+                return httpx.Response(409, json={"message": "Git Repository is empty."})
+            if "unknown" in request.url.path:
+                return httpx.Response(503)
+            return httpx.Response(200, json=[{"sha": "abc"}])
+        assert request.url.path == "/repos/team/tiny/readme"
+        return httpx.Response(404)
+
+    for task in ["", "cloud"]:
+        report = run(task, GitHub(transport=httpx.MockTransport(reply)), owner="team")
+        tiny, empty = report["items"]
+        assert tiny["score"]["final"] > 0
+        assert empty["repo"]["empty"] and empty["rank"] == 2
+        assert all(
+            empty["score"][k] == 0
+            for k in ("final", "quality", "freshness", "relevance", "popularity")
+        )
+        assert "team/unknown" in report["warnings"][0]

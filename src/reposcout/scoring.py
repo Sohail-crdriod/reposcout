@@ -5,7 +5,7 @@ import bm25s
 
 from .config import CONFIG as C
 from .models import Recommendation, Repo, ScoreBreakdown
-from .query_builder import LANGS, TECH, tokens
+from .query_builder import LANGS, TECH, contains_phrase, related_phrases, tokens
 
 
 def document(r: Repo) -> list[str]:
@@ -23,6 +23,8 @@ def document(r: Repo) -> list[str]:
 
 
 def signals(r: Repo, now: datetime) -> dict[str, float]:
+    if r.empty:
+        return dict(popularity=0, freshness=0, quality=0)
     months = max(0, (now - r.pushed_at).total_seconds() / 86400 / 30.44)
     return dict(
         popularity=min(1, log1p(r.stars) / log1p(C["star_cap"])),
@@ -34,7 +36,7 @@ def signals(r: Repo, now: datetime) -> dict[str, float]:
                     r.license,
                     len(r.readme_excerpt) > 500,
                     r.topics,
-                    r.size_kb > C["size_kb"],
+                    (r.size_kb or 0) > C["size_kb"],
                     r.description,
                 ],
             )
@@ -47,6 +49,8 @@ def prescore(
     r: Repo, words: list[str], now: datetime, positions: list[int] | None = None
 ) -> float:
     """Use reciprocal rank fusion and metadata before making README calls."""
+    if r.empty:
+        return 0.0
     factors = signals(r, now)
     if not words:
         return sum(factors.values())
@@ -95,8 +99,30 @@ def rank(
     now: datetime,
     positions: dict[str, list[int]] | None = None,
 ) -> list[Recommendation]:
-    if not repos:
-        return []
+    # Keep empty results out of BM25 statistics and diversity penalties.
+    active = [r for r in repos if not r.empty]
+    results = _rank_active(active, words, now, positions) if active else []
+    for repo in repos:
+        if repo.empty:
+            score = ScoreBreakdown(
+                **signals(repo, now),
+                relevance=0,
+                final=0,
+                matched_terms=[],
+                why="GitHub reports no commits. Empty repositories always score zero.",
+            )
+            results.append(
+                Recommendation(repo=repo, score=score, rank=len(results) + 1)
+            )
+    return results
+
+
+def _rank_active(
+    repos: list[Repo],
+    words: list[str],
+    now: datetime,
+    positions: dict[str, list[int]] | None,
+) -> list[Recommendation]:
     if not words:
         # Browsing an account has no free-text relevance signal.
         pool = []
@@ -115,6 +141,7 @@ def rank(
             pool.append(Recommendation(repo=repo, score=score))
         return diversify(pool)
     docs = [document(r) for r in repos]
+    related = related_phrases(words)
     model = bm25s.BM25()
     model.index(docs, show_progress=False)
     raw = model.get_scores(words)
@@ -123,7 +150,9 @@ def rank(
     pool = []
     for r, doc, value in zip(repos, docs, raw):
         found = set(doc) & set(words)
-        if not found:
+        text = " " + " ".join(doc) + " "
+        phrase = next((p for p in related if contains_phrase(text, p)), "")
+        if not found and not phrase:
             continue
         matched = [w for w in words if w in found]
         norm = (float(value) - low) / (high - low) if high > low else float(value > 0)
@@ -135,11 +164,20 @@ def rank(
         factors["relevance"] = (
             0.45 * norm + 0.30 * len(tech & found) / len(tech) + 0.25 * retrieval
         )
+        if phrase:
+            # Give a phrase-only hit partial credit without inventing a BM25 hit.
+            factors["relevance"] = max(factors["relevance"], 0.35 + 0.25 * retrieval)
         final = sum(factors[k] * v for k, v in C["weights"].items())
-        in_readme = set(tokens(r.readme_excerpt))
+        readme_words = tokens(r.readme_excerpt)
+        in_readme = set(readme_words)
         evidence = [word for word in matched if word in in_readme]
         missing = [word for word in words if word not in found]
-        why = "Matches " + ", ".join(matched) + "."
+        why = "Matches " + ", ".join(matched) + "." if matched else "Related result."
+        if phrase:
+            matched.append(phrase)
+            why += f' Related phrase: "{phrase}".'
+            if contains_phrase(" " + " ".join(readme_words) + " ", phrase):
+                evidence.append(phrase)
         if ranks:
             why += f" Appeared in {len(ranks)} searches, best position #{min(ranks)}."
         if evidence:
