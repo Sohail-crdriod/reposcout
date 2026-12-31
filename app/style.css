@@ -435,14 +435,6 @@ footer {
   margin-top: 16px;
   border-radius: 12px;
 }
-.busy {
-  animation: pulse 1.6s infinite alternate;
-}
-@keyframes pulse {
-  to {
-    background: #e2f3e3;
-  }
-}
 @media (max-width: 1050px) {
   .scene {
     width: 66%;
@@ -617,11 +609,6 @@ footer {
     font-size: 14px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .busy {
-    animation: none;
-  }
-}
 .scene {
   /* Fade to the actual hero surface, including when browser colors change. */
   mask-image:
@@ -707,8 +694,54 @@ footer {
   color: #ffe6cf;
   animation: none;
 }
-.dark .busy {
-  background: var(--wash);
+.peers, .empty {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.peers summary, .peers a, .empty {
+  color: var(--green);
+  font-weight: 600;
+}
+.peers summary { cursor: pointer; width: fit-content; }
+.peers div { margin-top: 8px; }
+.peers svg { vertical-align: middle; }
+dialog.busy {
+  padding: 0;
+  width: min(360px, 90vw);
+  border: 1px solid var(--edge);
+  border-radius: 22px;
+  box-shadow: 0 24px 72px #04171033;
+  background: var(--paper);
+}
+dialog.busy::backdrop {
+  background: rgb(10 29 31 / 38%);
+  backdrop-filter: blur(5px);
+}
+dialog.busy [role="status"] {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 32px 22px;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  font: 600 21px Georgia, serif;
+}
+dialog.busy span { font: 14px/1.5 "Segoe UI", sans-serif; color: var(--muted); }
+dialog.busy svg {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 7px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+}
+.dark dialog.busy svg { background: var(--hot); color: #101e20; }
+@keyframes compass-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.busy svg { animation: compass-turn 1.7s ease-in-out infinite; }
 }
 .dark article:hover {
   border-color: #749f92;

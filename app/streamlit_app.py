@@ -14,7 +14,7 @@ st.set_page_config(
     page_icon=str(ROOT / "compass.png"),
 )
 st.html(
-    "<style>header[data-testid=stHeader]{display:none}.stMainBlockContainer{padding:0!important;max-width:none!important}.stApp{background:#ffffff}</style>"
+    "<style>header[data-testid=stHeader]{display:none}.stMainBlockContainer{padding:0!important;max-width:none!important}.stApp{background:var(--scout-page,#ffffff)}[data-stale=true]{opacity:1!important}</style>"
 )
 view = st.components.v2.component(
     "scout",

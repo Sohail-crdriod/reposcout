@@ -181,6 +181,23 @@ export default function ({ parentElement, data, setTriggerValue }) {
     s.matches = data.matches;
     s.busy = false;
     if (!error) {
+      // Refresh bookmarked metadata after a new search without losing its origin.
+      let changed = false;
+      s.saved = s.saved.map(item => {
+        const fresh = report.items.find(hit => hit.repo.full_name === item.repo.full_name);
+        if (fresh?.repo.empty || (item.repo.empty && fresh)) {
+          changed = true;
+          return {...fresh, task:item.task};
+        }
+        return item;
+      });
+      if (changed) {
+        try {
+          localStorage.setItem("scout.saved.v1", JSON.stringify(s.saved));
+        } catch {
+          s.toast = "Updated scores are available for this session only.";
+        }
+      }
       s.chosen = [];
       s.page = "Discover";
       s.limit = 5;
@@ -210,6 +227,25 @@ export default function ({ parentElement, data, setTriggerValue }) {
       Object.entries(other).map(([k, w]) => [k, w / (1 - relevance)]),
     );
   }
+  function alternatives(item) {
+    if (s.page !== "Discover" || item.repo.empty) return "";
+    const topics = new Set(item.repo.topics);
+    const peers = report.items.filter(other =>
+      id(item) !== id(other) && !other.repo.empty &&
+      (other.repo.topics.some(t => topics.has(t)) ||
+       other.score.matched_terms.some(t => item.score.matched_terms.includes(t)))
+    ).sort((a,b) => b.repo.stars - a.repo.stars).slice(0,3);
+    if (!peers.length) return "";
+    return `<details class="peers"><summary>Related projects</summary>
+      <p>From these results, ordered by GitHub stars</p>
+      ${peers.map(other => {
+        const shared = [...new Set([
+          ...other.repo.topics.filter(t => topics.has(t)),
+          ...other.score.matched_terms.filter(t => item.score.matched_terms.includes(t))
+        ])];
+        return `<div>${link(other)} · ${other.repo.stars.toLocaleString()} stars · ${esc(shared.slice(0,3).join(", "))}</div>`;
+      }).join("")}</details>`;
+  }
   function card(x, i) {
     let r = x.repo,
       b = x.score,
@@ -218,7 +254,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
       chosen = has(s.chosen, x);
     return `<article><div class="rank">${String(x.rank).padStart(2, "0")}</div>
    <div class="body">${x.task ? `<div class="origin">Search · ${esc(x.task)}</div>` : ""}<h3>${link(x)}</h3><p>${esc(r.description || "No description provided.")}</p>
-   <div class="chips">${b.matched_terms.map((w) => `<span>${esc(w)}</span>`).join("")}</div>${stats(r)}</div>
+   <div class="chips">${b.matched_terms.map((w) => `<span>${esc(w)}</span>`).join("")}</div>${stats(r)}${r.empty ? '<div class="empty">Empty repository · No commits</div>' : alternatives(x)}</div>
    <div class="side"><div class="score"><strong>${pct(b.final)}</strong>/100</div>
    ${button("why:" + i, "Why this score? " + icon("down", 14), "why")}
    <div class="row">${button("pick:" + i, icon("compare", 15) + (chosen ? " Added" : " Compare"), chosen ? "active" : "")}${button("save:" + i, icon("save"), saved ? "marked" : "", saved ? "Remove bookmark" : "Save repository")}</div></div>
@@ -254,13 +290,15 @@ export default function ({ parentElement, data, setTriggerValue }) {
       shown = shown.slice(0, s.limit);
     }
     root.classList.toggle("dark", s.dark);
+    doc.documentElement.style.setProperty("--scout-page", s.dark ? "#101e20" : "#ffffff");
+    root.setAttribute("aria-busy", String(!!s.busy));
     root.innerHTML = `<header><nav><div class="brand">${icon("compass", 33)}RepoScout</div>
  <div class="navlinks">${["Discover", "Saved", "Compare"].map((name, i) => button(name, icon(["search", "save", "compare"][i]) + name + (i ? `<small>${i === 1 ? s.saved.length : s.chosen.length}</small>` : ""), s.page === name ? "selected" : "")).join("")}</div>
  ${button("help", icon("info") + "How it works", "help")}${button("theme", icon(s.dark ? "sun" : "moon", 20), "theme", s.dark ? "Switch to light mode" : "Switch to dark mode")}</nav></header>
  <div class="wrap">
  ${
    s.help
-     ? `<section class="note">${button("help", icon("close"), "right", "Close")}<h2>How RepoScout ranks projects</h2><p>Describe your task in plain English. RepoScout searches public GitHub projects and checks up to 30 READMEs. Chips show terms found in each project.</p><p>The score combines ${Object.entries(
+     ? `<section class="note">${button("help", icon("close"), "right", "Close")}<h2>How RepoScout ranks projects</h2><p>Describe your task in plain English. RepoScout searches public GitHub projects and checks up to 30 READMEs. Chips show terms found in each project. Related phrases can earn partial credit. Projects with no commits get zero.</p><p>The score combines ${Object.entries(
          weights,
        )
          .map(([k, w]) => pct(w) + "% " + k)
@@ -305,7 +343,11 @@ export default function ({ parentElement, data, setTriggerValue }) {
  }
  ${s.toast ? `<p role="status">${esc(s.toast)}</p>` : ""}
  ${discover && error ? `<p role="alert">${esc(error)} Previous results are still shown.</p>` : ""}
- ${discover && s.busy ? '<div class="note busy" role="status">Searching GitHub and reading project documentation… This may take a minute.</div>' : ""}
+ ${s.busy ? `<dialog class="busy" aria-label="Searching GitHub"><div role="status">
+ ${icon("compass", 58)}
+ <b>${/\s/.test(s.owner.trim()) ? "Finding GitHub accounts…" : "Scouting repositories…"}</b>
+ <span>${/\s/.test(s.owner.trim()) ? "Looking up matching profiles on GitHub" : "Checking projects and ranking matches"}</span>
+ </div></dialog>` : ""}
  <div class="toolbar"><div><h2>${discover ? (example ? "Example results" : "Search results") : compare ? "Compare repositories" : "Saved repositories"}</h2>
  ${discover ? button("trace", esc(report.query) + " " + icon("down", 15), "trace") : compare ? "Choose up to three projects." : "Stored on this browser."}</div>
  ${
@@ -331,6 +373,11 @@ export default function ({ parentElement, data, setTriggerValue }) {
  ${discover ? report.warnings.map((w) => `<p role="alert">${esc(report.readme_reset && w.includes("README limit") ? w.split("GitHub quota")[0] + "Try again after " + new Date(report.readme_reset * 1000).toLocaleTimeString(undefined, { timeZoneName: "short" }) + "." : w)}</p>`).join("") : ""}
  ${!shown.length ? `<section class="note">${discover ? "No matches. Try clearing the task, lowering the minimum stars or widening Last push. Only eligible public repositories appear." : compare ? "Use Compare on a result to add it here." : "Select the bookmark icon on a repository to save it."} ${button("Discover", "Discover repos")}</section>` : compare ? comparison() : shown.map(card).join("")}
  <footer>RepoScout &nbsp; / &nbsp; Public GitHub repositories ${discover ? " · " + esc(report.asof.slice(0, 10)) : ""}</footer></div>`;
+    const loader = root.querySelector("dialog.busy");
+    if (loader) {
+      loader.oncancel = event => event.preventDefault();
+      loader.showModal();
+    }
   }
   function comparison() {
     const mixed = new Set(shown.map((x) => x.task)).size > 1;

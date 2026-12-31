@@ -37,7 +37,7 @@ Under **Filters → GitHub user**, enter a username with or without `@`, or ente
 
 - Anonymous public searches work without setup. For repeated searches, set `GITHUB_TOKEN` in the environment or a local `.env` file using [.env.example](.env.example). Use a fine-grained token restricted to public read access. Streamlit also accepts [.streamlit/secrets.toml](.streamlit/secrets.toml.example). Never commit credentials.
 - Search phrases are sent to GitHub. The local SQLite file contains query URLs and public responses, including README text. Avoid confidential inputs. Shut down the app before deleting `reposcout.sqlite` to clear the cache. Saved projects and their search terms stay in browser local storage until removed or browser data is cleared.
-- Each uncached task uses up to six searches and 30 README requests. Anonymous access is limited to 60 core requests per hour and 10 searches per minute. A cold query can take a minute. The web app caps submissions at 12 per session. A new session resets that cap. Add centralized quotas before exposing a shared token to unrestricted traffic. See [GitHub rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) and [repository search](https://docs.github.com/en/rest/search/search).
+- Each uncached task uses up to six searches and 30 README requests. A shortlisted repository reported as 0 KB needs one extra commit check. Anonymous access is limited to 60 core requests per hour and 10 searches per minute. A cold query can take a minute. The web app caps submissions at 12 per session. A new session resets that cap. Add centralized quotas before exposing a shared token to unrestricted traffic. See [GitHub rate limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) and [repository search](https://docs.github.com/en/rest/search/search).
 - The server caches searches for 24 hours and README responses for seven days. An expired response with an ETag is revalidated. Results can lag upstream changes. The app warns about partial results and does not silently substitute example data for live results.
 
 ## How it works
@@ -59,6 +59,12 @@ The query builder expands [technology aliases](src/reposcout/data/tech_terms.yam
 
 After filtering, each query contributes one rank per repository. The shortlist normally has 24 places for metadata and cross-query agreement, plus six places for otherwise overlooked high-ranking hits. Build and scaffolding requests can include templates. The README budget stays at 30.
 
+For searches such as “background jobs”, RepoScout uses [related phrases](src/reposcout/data/related_phrases.yaml) like “task runner” in the last two query slots. A related phrase in a project can earn partial relevance even when none of the original words appear. **Why this score?** names the phrase. This is a curated vocabulary, so unfamiliar paraphrases can still be missed.
+
+**Related projects** shows up to three other results with shared topics or matched terms, ordered by GitHub stars. It uses the current result set without fetching social activity or making extra requests.
+
+GitHub can return a push date for an empty repository. For 0 KB projects, RepoScout checks for commits before ranking. Confirmed empty projects receive 0/100 and appear last in Best match. They do not affect other projects’ BM25 scores or diversity. A missing README alone does not disqualify a project. Failed commit checks are reported and the unverified project is skipped.
+
 The score combines 55% relevance, 20% log-scaled popularity, 15% freshness and 10% documentation and metadata quality. Relevance combines normalized BM25 (45%), term coverage (30%) and the best position across query variants (25%). The selection step discounts overlapping topics. Open **Why this score?** to see matching evidence and the diversity adjustment. Change [weights and cache settings](src/reposcout/data/config.toml) or [technology aliases](src/reposcout/data/tech_terms.yaml) and restart the process.
 
 The system uses lexical matching. It can miss unfamiliar synonyms, rank incidental mentions highly or discard a relevant project during metadata filtering. Searches cover a bounded candidate pool and do not inspect implementation files. Scores depend on the current pool. Inspect the code, maintenance history and license before adopting a dependency.
@@ -68,6 +74,8 @@ The system uses lexical matching. It can miss unfamiliar synonyms, rank incident
 The [workloads](eval/workloads.yaml) contain ten developer tasks. The harness compares GitHub best match for each verbatim task with the end-to-end system. Precision@5 is the number of distinct matching repository names in the first five results divided by five.
 
 ### Before and after · December 30, 2026 UTC
+
+These saved results predate the empty-repository check and related phrase changes.
 
 Mean precision@5 increased from **22% to 30%** on these ten development tasks. Five improved, four tied and one declined. GitHub best match scored 4% for the verbatim descriptions.
 
