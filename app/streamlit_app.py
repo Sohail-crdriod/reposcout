@@ -4,7 +4,7 @@ from pathlib import Path
 import streamlit as st
 
 from reposcout.config import CONFIG
-from reposcout.github_client import GitHubAPIError
+from reposcout.github_client import GitHub, GitHubAPIError
 from reposcout.pipeline import search
 
 ROOT = Path(__file__).parent
@@ -12,7 +12,7 @@ st.set_page_config(
     page_title="RepoScout · Discover GitHub repositories", layout="wide", page_icon="🔭"
 )
 st.html(
-    "<style>header[data-testid=stHeader]{display:none}.stMainBlockContainer{padding:0!important;max-width:none!important}.stApp{background:#faf9f4}</style>"
+    "<style>header[data-testid=stHeader]{display:none}.stMainBlockContainer{padding:0!important;max-width:none!important}.stApp{background:#ffffff}</style>"
 )
 view = st.components.v2.component(
     "scout",
@@ -32,6 +32,7 @@ if "report" not in state:
 def submit():
     args = state.ui.search
     state.version += 1
+    state.matches = None
     try:
         if state.count >= 12:
             raise ValueError(
@@ -54,6 +55,16 @@ def submit():
             credential = st.secrets.get("GITHUB_TOKEN", "")
         except FileNotFoundError:
             credential = ""
+        owner = args.get("owner", "").strip()
+        if len(owner.split()) > 1:
+            client = GitHub(credential)
+            try:
+                logins = client.accounts(owner)
+            finally:
+                client.close()
+            state.matches = {"name": owner, "logins": logins}
+            state.error = ""
+            return
         state.report = search(
             args["text"],
             20,
@@ -77,6 +88,7 @@ view(
     key="ui",
     data=dict(
         report=state.report,
+        matches=state.get("matches"),
         example=state.example,
         error=state.error,
         version=state.version,

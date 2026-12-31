@@ -53,10 +53,10 @@ function landscape() {
   }
   return `<svg class="scene" aria-hidden="true" viewBox="0 0 700 260" preserveAspectRatio="xMaxYMax meet">
  <defs><path id="pine" d="M0-62L-6-40-3-42-10-29-6-31-14-15-8-18-17-3H-2V2H2V-3H16L9-17L14-15L5-32L10-29L3-42L6-40Z"/>
- <linearGradient id="fade"><stop stop-color="#f4f1e5"/><stop offset=".45" stop-color="#f4f1e5" stop-opacity="0"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="#edf6ff"/><stop offset=".45" stop-color="#edf6ff" stop-opacity="0"/></linearGradient>
  <filter id="grain"><feTurbulence baseFrequency=".5" numOctaves="3" stitchTiles="stitch"/></filter></defs>
  <circle cx="483" cy="114" r="78" fill="#fa874d"/>
- <path stroke="#f4f1e5" stroke-width="4" d="M377 92h88m-44-9h-87m175 22h120m-89 7h80"/>
+ <path stroke="#edf6ff" stroke-width="4" d="M377 92h88m-44-9h-87m175 22h120m-89 7h80"/>
  ${ridge(
    [
      [0, 205],
@@ -172,6 +172,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
   });
   if (s.version !== data.version) {
     s.version = data.version;
+    s.matches = data.matches;
     s.busy = false;
     if (!error) {
       s.chosen = [];
@@ -264,14 +265,14 @@ export default function ({ parentElement, data, setTriggerValue }) {
  }
  ${
    discover
-     ? `<div class="hero">${s.dark ? scenery.replaceAll("#f4f1e5", "#1b3437").replaceAll("#fa874d", "#ffe2a2").replaceAll("#c7cbb5", "#536d78").replaceAll("#73938a", "#396164") : scenery}<div class="intro"><h1>Find the right repo<span>.</span></h1>
+     ? `<div class="hero">${s.dark ? scenery.replaceAll("#edf6ff", "#1b3437").replaceAll("#fa874d", "#ffe2a2").replaceAll("#c7cbb5", "#536d78").replaceAll("#73938a", "#396164") : scenery}<div class="intro"><h1>Find the right repo<span>.</span></h1>
  <p>Describe what you’re building. Get ranked GitHub repositories and see why they fit.</p></div>
  <form><div class="bar">${icon("search", 23)}<input maxlength="300" aria-label="Describe your task" placeholder="Search repositories or describe a task" value="${esc(s.text)}">
  ${button("filters", icon("filter") + " Filters", "filter" + (s.owner.trim() ? " has-owner" : "") + (s.language || s.stars !== 10 || s.days !== 730 ? " applied" : ""))}
  <button class="go" ${s.busy ? "disabled" : ""}>${s.busy ? "Searching…" : "Scout repos " + icon("arrow", 19)}</button></div>
  ${
    s.filters
-     ? `<div class="filters"><label class="owner">GitHub user (optional) <input name="owner" aria-label="GitHub user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="@username" value="${esc(s.owner)}"></label><label>Language ${select("language", [["", "Any language"], "Python", "Go", "JavaScript", "TypeScript", "Rust", "Java", "Ruby", "C++", "C#", "PHP", "Swift", "Kotlin", "Shell", "HCL"], "Language")}</label>
+     ? `<div class="filters"><label class="owner">GitHub user (optional) <input name="owner" aria-label="GitHub user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="@handle or full name" value="${esc(s.owner)}"></label><label>Language ${select("language", [["", "Any language"], "Python", "Go", "JavaScript", "TypeScript", "Rust", "Java", "Ruby", "C++", "C#", "PHP", "Swift", "Kotlin", "Shell", "HCL"], "Language")}</label>
  <label>Minimum stars ${select("stars", [0, 10, 100, 1000, 5000], "Minimum stars")}</label>
  <label>Last push ${select(
    "days",
@@ -283,11 +284,16 @@ export default function ({ parentElement, data, setTriggerValue }) {
      [3650, "10 years"],
    ],
    "Last push",
- )}</label>${button("reset", "Reset")}<span class="hint">Leave the username blank to search all public repositories. Enter a username alone to browse that account.</span></div>`
+ )}</label>${button("reset", "Reset")}<span class="hint">Leave blank to search all owners. Use a GitHub handle or enter a full name to choose an account.</span></div>`
      : ""
  }
  ${!s.filters && s.owner.trim() ? button("clearOwner", "@" + esc(s.owner.trim().replace(/^@/, "")) + icon("close", 15), "owner-tag", "Remove GitHub user filter") : ""}
- </form></div>
+ </form>
+ ${s.matches && !s.busy ? `<section class="accounts note" aria-live="polite">
+ <b>${s.matches.logins.length ? "Choose a GitHub account for " : "No accounts found for "}${esc(s.matches.name)}</b>
+ <p>${s.matches.logins.length ? "Check the profile before choosing. Selecting a handle runs your search with the current filters." : "Try a different spelling or enter the exact GitHub handle."}</p>
+ <div class="choices">${s.matches.logins.map((login, i) => `<div>${button("account:" + i, "@" + esc(login))}<a href="https://github.com/${encodeURIComponent(login)}" target="_blank" rel="noopener noreferrer" aria-label="View profile of ${esc(login)}">Profile ↗</a></div>`).join("")}</div></section>` : ""}
+ </div>
  <div class="examples">Try ${["Kubernetes monitoring", "FastAPI with PostgreSQL", "React dashboard"].map((v, i) => button("try:" + i, v)).join("")}</div>`
      : ""
  }
@@ -317,7 +323,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
  ${shown.length ? `<div class="export">${button("export", icon("export") + "Export")}${s.export ? `<div class="menu">${button("json", "JSON") + button("md", "Markdown")}</div>` : ""}</div>` : ""}</div>
  ${discover && s.trace ? `<section class="note">${esc(report.asof.slice(0, 10))} · ${report.candidates} eligible repositories · ${report.indexed} READMEs · ${report.calls} API calls<h4>Generated queries</h4>${report.queries.map((q) => `<code>${esc(q)}</code>`).join("")}</section>` : ""}
  ${discover ? report.warnings.map((w) => `<p role="alert">${esc(report.readme_reset && w.includes("README limit") ? w.split("GitHub quota")[0] + "Try again after " + new Date(report.readme_reset * 1000).toLocaleTimeString(undefined, { timeZoneName: "short" }) + "." : w)}</p>`).join("") : ""}
- ${!shown.length ? `<section class="note">${discover ? "No matches. Check the username, use fewer keywords or widen the filters." : compare ? "Use Compare on a result to add it here." : "Select the bookmark icon on a repository to save it."} ${button("Discover", "Discover repos")}</section>` : compare ? comparison() : shown.map(card).join("")}
+ ${!shown.length ? `<section class="note">${discover ? "No matches. Try clearing the task, lowering the minimum stars or widening Last push. Only eligible public repositories appear." : compare ? "Use Compare on a result to add it here." : "Select the bookmark icon on a repository to save it."} ${button("Discover", "Discover repos")}</section>` : compare ? comparison() : shown.map(card).join("")}
  <footer>RepoScout &nbsp; / &nbsp; Public GitHub repositories ${discover ? " · " + esc(report.asof.slice(0, 10)) : ""}</footer></div>`;
   }
   function comparison() {
@@ -408,6 +414,8 @@ export default function ({ parentElement, data, setTriggerValue }) {
   }
   root.oninput = (e) => {
     if (e.target.name === "owner") {
+      s.matches = null;
+      root.querySelector(".accounts")?.remove();
       s.owner = e.target.value;
       root
         .querySelector('[data-act="filters"]')
@@ -468,6 +476,14 @@ export default function ({ parentElement, data, setTriggerValue }) {
         "Build a FastAPI backend with PostgreSQL",
         "React analytics dashboard with charts",
       ][i];
+    if (key === "account" && s.matches) {
+      s.owner = s.matches.logins[i];
+      s.matches = null;
+      draw();
+      root.querySelector("form").requestSubmit();
+      return;
+    }
+    if (key === "reset" || key === "clearOwner") s.matches = null;
     if (key === "clearOwner") {
       s.owner = "";
       if (!s.starsExplicit) s.stars = 10;

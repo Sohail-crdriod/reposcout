@@ -31,7 +31,7 @@ reposcout "Go HTTP router with middleware" --output picks.md
 
 Use the sun or moon button to change themes. The app initially follows the device setting and remembers manual changes in the browser. In **Compare**, choose **Differences only** to hide rows whose displayed values are identical. On narrow screens, swipe horizontally across the table. The metric labels stay in place.
 
-Under **Filters → GitHub user**, enter a username with or without `@`. Leave the task empty to browse that account’s eligible public projects by popularity, freshness and quality, or add keywords for task-specific ranking. User searches include zero-star projects by default. The last-push window and other filters still apply.
+Under **Filters → GitHub user**, enter a username with or without `@`, or enter a full name with spaces and submit to see up to 30 matching profiles. Choose a handle to run the repository search. A full-name lookup uses one additional GitHub search and session request. Leave the task empty to browse that account’s eligible public projects by popularity, freshness and quality, or add keywords for task-specific ranking. User searches include zero-star projects by default. The last-push window and other filters still apply.
 
 ### Credentials and data
 

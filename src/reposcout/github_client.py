@@ -113,6 +113,16 @@ class GitHub:
                 self.cache.put(key, response)
             return response
 
+    def accounts(self, name: str) -> list[str]:
+        name = " ".join(name.split())
+        if not 2 <= len(name) <= 80 or any(
+            not (c.isalnum() or c in " .’'-") for c in name
+        ):
+            raise ValueError("Use a GitHub handle or a full name such as Ada Lovelace.")
+        params = {"q": f'"{name}" in:fullname type:user', "per_page": 30}
+        response = self.get(str(httpx.URL(BASE + "/search/users", params=params)))
+        return [item["login"] for item in response.json()["items"]]
+
     def search(
         self,
         q: str,

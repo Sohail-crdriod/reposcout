@@ -2,10 +2,11 @@
   box-sizing: border-box;
 }
 #scout {
+  color-scheme: only light;
   --ink: #163831;
-  --edge: #dedfd5;
+  --edge: #d4dfe6;
   --muted: #536861;
-  --hot: #c94419;
+  --hot: #106451;
   color: var(--ink);
   font:
     15px/1.45 "Inter",
@@ -13,7 +14,7 @@
     Arial,
     sans-serif;
   min-height: 100vh;
-  background: #faf9f4;
+  background: #ffffff;
 }
 header {
   border-bottom: 1px solid var(--edge);
@@ -133,7 +134,7 @@ small {
 }
 .hero {
   position: relative;
-  background: #f4f1e5;
+  background: #edf6ff;
   margin: 32px 0 15px;
   padding: 40px 44px 32px;
   border-radius: 22px;
@@ -214,7 +215,7 @@ input:focus {
   gap: 16px;
 }
 .go:hover {
-  background: #a73711;
+  background: #084c40;
 }
 .filters,
 .note {
@@ -430,7 +431,7 @@ footer {
 [role="alert"],
 [role="status"] {
   padding: 15px;
-  background: #ffeed6;
+  background: #e8f3ff;
   margin-top: 16px;
   border-radius: 12px;
 }
@@ -636,7 +637,7 @@ footer {
 }
 #scout {
   --paper: white;
-  --wash: #f0f3ec;
+  --wash: #eef5fa;
   --track: #e8eee9;
   --green: #197359;
   --blue: #3b6cac;
@@ -1092,4 +1093,27 @@ tbody tr:hover > *:not([colspan]) {
 .bar input::placeholder {
   color: var(--muted);
   opacity: 1;
+}
+
+.accounts .choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  max-height: 280px;
+  overflow: auto;
+  padding: 5px;
+}
+.choices > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.choices button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.choices a {
+  color: var(--green);
+  white-space: nowrap;
 }

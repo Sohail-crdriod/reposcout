@@ -85,3 +85,19 @@ def test_sort_is_part_of_cache_key(tmp_path, waits):
     assert c.search("test") == ["best"]
     assert c.calls == 2
     c.close()
+
+
+def test_full_name_lookup(waits):
+    def respond(request):
+        assert request.url.path == "/search/users"
+        assert request.url.params["q"] == '"Ada Lovelace" in:fullname type:user'
+        return httpx.Response(
+            200, json={"items": [{"login": "ada1"}, {"login": "ada2"}]}
+        )
+
+    c = GitHub(transport=httpx.MockTransport(respond))
+    assert c.accounts(" Ada   Lovelace ") == ["ada1", "ada2"]
+    with pytest.raises(ValueError):
+        c.accounts("Ada org:example")
+    assert c.calls == 1
+    c.close()
