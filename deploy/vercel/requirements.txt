@@ -1,0 +1,5 @@
+Flask>=3.1,<4
+bm25s[indexing]==0.3.18
+httpx==0.29.0
+pydantic>=2.8,<3
+pyyaml>=6,<7

@@ -4,7 +4,7 @@
 
 Describe a development task, discover public GitHub projects to study and inspect why each one ranks. Start with five recommendations, expand to 10 or 20, compare three projects side by side and export a shortlist. The web app includes a real search snapshot for offline demos.
 
-[Open the live app](https://reposcout.streamlit.app/) · [Architecture and interview guide](PROJECT_SPEC.md#implementation-and-interview-guide) · [Benchmark results](eval/results.json) · [CI workflow](.github/workflows/ci.yml) · [MIT license](LICENSE)
+[Open the live app](https://reposcout-sohail.vercel.app/) · [Architecture and interview guide](PROJECT_SPEC.md#implementation-and-interview-guide) · [Benchmark results](eval/results.json) · [CI workflow](.github/workflows/ci.yml) · [MIT license](LICENSE)
 
 ![RepoScout discovery, score breakdown and comparison views](docs/demo.gif)
 
@@ -157,3 +157,9 @@ The responsive layout was tested at 25 widths from 320 to 1,440 pixels across Di
 CI uses mocked HTTP responses. The container runs as a non-root user. To pass a token, add `--env-file .env` before the image name. A disposable container loses its SQLite file on removal.
 
 For [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), connect the published repository, select the main branch and `app/streamlit_app.py`, and choose Python 3.12. Set any token in the host’s secrets panel. The root [requirements file](requirements.txt) installs the package in editable mode so changes in src are picked up on redeploy. See [dependency setup](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
+
+### Vercel demo
+
+Run `python3 deploy/stage.py` from the repository root, then run `vercel deploy --prod --project reposcout-sohail` from `build/vercel` in the linked Vercel account. Rebuild the staging directory before each release. The public page bundles the example report and shares the Streamlit UI. Searches POST to a Flask function that uses the same ranking pipeline. The SQLite cache in /tmp is temporary and local to each instance.
+
+Set GITHUB_TOKEN in the Vercel production environment and redeploy for authenticated GitHub quotas. Without a token, the demo uses anonymous GitHub access. The example report, saved items, comparison and export remain available when the quota runs out.
